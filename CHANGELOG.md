@@ -12,6 +12,7 @@ BUG FIXES
 
 - rules: correct the names of the `rule_5010_835` and `rule_4010_837I` rules
 
+- rules: loop 2400 of the 5010 837P rule carries the segments which follow the dates (QTY, CN1, REF, AMT, NTE and HCP), so a service line with a line item control number (`REF*6R`) is accepted
 ## v0.1.1 (Released 2026-09-25)
 
 ADDITIONS
