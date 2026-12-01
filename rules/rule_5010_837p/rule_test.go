@@ -982,11 +982,23 @@ func TestRule_PayerIdentifiers(t *testing.T) {
 		})
 	}
 
+	// The reference lists the identifiers of the payer (max 3) and of the billing provider (max 2) at
+	// one position, so they come in any order and share one entry of five. The engine cannot hold
+	// each kind to its own maximum.
 	for _, refs := range [][]string{
-		{"REF*2U*PAYER1", "REF*FY*CLAIMOFFICE1", "REF*NF*NAIC1", "REF*EI*569999999"}, // four of the payer
-		{"REF*G2*COMMERCIAL1", "REF*LU*LOCATION1", "REF*G2*COMMERCIAL2"},             // three of the billing provider
-		{"REF*G2*COMMERCIAL1", "REF*2U*PAYER1"},                                      // the payer comes first
-		{"REF*1G*UPIN1"},                                                             // not an identifier of this loop
+		{"REF*G2*COMMERCIAL1", "REF*2U*PAYER1"},
+		{"REF*LU*LOCATION1", "REF*2U*PAYER1", "REF*G2*COMMERCIAL1", "REF*FY*CLAIMOFFICE1", "REF*NF*NAIC1"},
+	} {
+		raw := build(t, after(t, body, "N4*SOUTH BEACH*", 1, refs...))
+		f, err := parse(raw)
+		require.NoError(t, err, refs)
+		require.Equal(t, raw, f.String())
+		require.Equal(t, len(refs), count(transactionPaths(t, f), "2000A/2000B/2010BB/REF"))
+	}
+
+	for _, refs := range [][]string{
+		{"REF*2U*PAYER1", "REF*FY*CLAIMOFFICE1", "REF*NF*NAIC1", "REF*EI*569999999", "REF*G2*COMMERCIAL1", "REF*LU*LOCATION1"}, // six
+		{"REF*1G*UPIN1"}, // not an identifier of this loop
 	} {
 		_, err := parse(build(t, after(t, body, "N4*SOUTH BEACH*", 1, refs...)))
 		require.Error(t, err, refs)
@@ -1464,6 +1476,119 @@ func TestRule_LeadSegments(t *testing.T) {
 	}
 
 	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := parse(build(t, tc.body))
+			require.Error(t, err)
+		})
+	}
+}
+
+// Loops 2010AC, 2010BA and 2010CA follow the reference: the segments it lists at one position come in any order.
+func TestRule_SubscriberAndPatientIdentifiers(t *testing.T) {
+	header, claim := sampleShapes(t)
+	_, body, _ := sampleParts(t)
+
+	sub := subscriber("2", true)
+	subscriberWith := func(add ...string) []string {
+		return join(header, after(t, sub, "DMG*", 1, add...), claim)
+	}
+	patientWith := func(add ...string) []string {
+		return join(header, subscriber("2", false), patient("3", "2", "TED"), add, claim)
+	}
+	payToPlan := func(refs ...string) []string {
+		return after(t, body, "N4*CHARLOTTE*", 1, join([]string{
+			"NM1*PE*2*RECOVERY PLAN*****PI*PLAN9",
+			"N3*2 PLAN PLAZA",
+			"N4*RALEIGH*NC*27601",
+		}, refs)...)
+	}
+
+	accepts := []struct {
+		name string
+		body []string
+		path string
+		n    int
+	}{
+		{
+			name: "subscriber contact is a PER",
+			body: subscriberWith("PER*IC*JANE SMITH*TE*5551234567*EX*12"),
+			path: "2000A/2000B/2010BA/PER", n: 1,
+		},
+		{
+			name: "subscriber identification, claim number and contact",
+			body: subscriberWith("REF*SY*000221111", "REF*Y4*CLAIM1", "PER*IC**TE*5551234567"),
+			path: "2000A/2000B/2010BA/REF", n: 2,
+		},
+		{
+			name: "claim number before the identification of the subscriber",
+			body: subscriberWith("REF*Y4*CLAIM1", "REF*SY*000221111"),
+			path: "2000A/2000B/2010BA/REF", n: 2,
+		},
+		{
+			name: "patient identifier before the claim number",
+			body: patientWith("REF*SY*000221111", "REF*Y4*CLAIM1"),
+			path: "2000A/2000B/2000C/2010CA/REF", n: 2,
+		},
+		{
+			name: "pay-to plan with its tax identification",
+			body: payToPlan("REF*EI*569999998"),
+			path: "2000A/2010AC/REF", n: 1,
+		},
+		{
+			name: "pay-to plan with its tax identification before the secondary identification",
+			body: payToPlan("REF*EI*569999998", "REF*2U*PLAN9"),
+			path: "2000A/2010AC/REF", n: 2,
+		},
+		{
+			name: "pay-to plan with its secondary identification before the tax identification",
+			body: payToPlan("REF*2U*PLAN9", "REF*EI*569999998"),
+			path: "2000A/2010AC/REF", n: 2,
+		},
+	}
+	for _, tc := range accepts {
+		t.Run(tc.name, func(t *testing.T) {
+			raw := build(t, tc.body)
+
+			f, err := parse(raw)
+			require.NoError(t, err)
+			require.Equal(t, raw, f.String())
+
+			paths := transactionPaths(t, f)
+			require.Len(t, paths, len(tc.body))
+			require.Equal(t, tc.n, count(paths, tc.path))
+		})
+	}
+
+	rejects := []struct {
+		name string
+		body []string
+	}{
+		{
+			name: "subscriber contact written as a REF",
+			body: subscriberWith("REF*IC*JANE SMITH*TE*5551234567"),
+		},
+		{
+			name: "two subscriber contacts",
+			body: subscriberWith("PER*IC**TE*5551234567", "PER*IC**TE*5551234568"),
+		},
+		{
+			name: "three references of a subscriber",
+			body: subscriberWith("REF*SY*000221111", "REF*Y4*CLAIM1", "REF*Y4*CLAIM2"),
+		},
+		{
+			name: "three references of a patient",
+			body: patientWith("REF*Y4*CLAIM1", "REF*SY*000221111", "REF*1W*MEMBER1"),
+		},
+		{
+			name: "pay-to plan without a reference (the tax identification is mandatory)",
+			body: payToPlan(),
+		},
+		{
+			name: "pay-to plan with three references",
+			body: payToPlan("REF*2U*PLAN9", "REF*EI*569999998", "REF*FY*OFFICE1"),
+		},
+	}
+	for _, tc := range rejects {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := parse(build(t, tc.body))
 			require.Error(t, err)

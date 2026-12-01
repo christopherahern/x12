@@ -3,6 +3,16 @@
 // license that can be found in the LICENSE file.
 
 // 005010X222A1
+//
+// The structure follows the Stedi reference for the guide:
+// https://www.stedi.com/edi/hipaa/transaction-set/837-Q1
+//
+// Where the reference lists several segments with one ID at one position of a loop, it does not
+// fix their order. The engine matches the entries of a loop in the order listed, so such segments
+// share one entry: its repeat count is the sum of their maximum uses and its qualifiers are the
+// union of theirs. A mandatory segment among them keeps an entry of its own, which comes first.
+// The comment above the entry names each segment of the reference with its own maximum use,
+// which the engine cannot enforce.
 
 package rule_5010_837p
 
@@ -236,20 +246,17 @@ var L2010ACRule = rules.SegmentSetRule{
 			"07": {Mask: rules.MASK_OPTIONAL},
 		},
 	},
+	// One entry for the two REF segments the reference lists at this position, in any order:
+	//   Pay-to Plan Secondary Identification (REF01 2U, FY, NF): optional, max 1
+	//   Pay-To Plan Tax Identification Number (REF01 EI): mandatory, max 1
+	// The entry asks for one REF or more. The engine cannot ask for the tax identification among them.
 	3: rules.SegmentRule{
 		Name:        "REF",
-		Description: "PAY-TO ADDRESS - 2010AC",
-		Mask:        rules.MASK_OPTIONAL,
+		Description: "PAY-TO PLAN SECONDARY IDENTIFICATION / PAY-TO PLAN TAX IDENTIFICATION NUMBER - 2010AC",
+		RepeatCount: 2,
+		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"2U", "FY", "NF"}},
-		},
-	},
-	4: rules.SegmentRule{
-		Name:        "REF",
-		Description: "PAY-TO ADDRESS - 2010AC",
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"EI"}},
+			"01": {AcceptValues: []string{"2U", "FY", "NF", "EI"}},
 		},
 	},
 }
@@ -345,27 +352,22 @@ var L2010BARule = rules.SegmentSetRule{
 			"03": {AcceptValues: []string{"F", "M", "U"}},
 		},
 	},
+	// One entry for the two REF segments the reference lists at this position, in any order:
+	//   Subscriber Secondary Identification (REF01 SY): optional, max 1
+	//   Property and Casualty Claim Number (REF01 Y4): optional, max 1
 	4: rules.SegmentRule{
 		Name:        "REF",
-		Description: "SUBSCRIBER SECONDARY IDENTIFICATION - 2010BA",
+		Description: "SUBSCRIBER SECONDARY IDENTIFICATION / PROPERTY AND CASUALTY CLAIM NUMBER - 2010BA",
+		RepeatCount: 2,
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
-			"01": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"SY"}},
+			"01": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"SY", "Y4"}},
 			"02": {Mask: rules.MASK_REQUIRED},
 		},
 	},
 	5: rules.SegmentRule{
-		Name:        "REF",
-		Description: "SUBSCRIBER SECONDARY IDENTIFICATION - 2010BA",
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"Y4"}},
-			"02": {Mask: rules.MASK_REQUIRED},
-		},
-	},
-	6: rules.SegmentRule{
-		Name:        "REF",
-		Description: "SUBSCRIBER CONTACT INFORMATION - 2010BA",
+		Name:        "PER",
+		Description: "PROPERTY AND CASUALTY SUBSCRIBER CONTACT INFORMATION - 2010BA",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"IC"}},
@@ -418,23 +420,16 @@ var L2010BBRule = rules.SegmentSetRule{
 			"07": {Mask: rules.MASK_OPTIONAL},
 		},
 	},
+	// One entry for the two REF segments the reference lists at this position, in any order:
+	//   Payer Secondary Identification (REF01 2U, EI, FY, NF): optional, max 3
+	//   Billing Provider Secondary Identification (REF01 G2, LU): optional, max 2
 	3: rules.SegmentRule{
 		Name:        "REF",
-		Description: "SECONDARY IDENTIFICATION - 2010BB",
-		RepeatCount: 3,
+		Description: "PAYER SECONDARY IDENTIFICATION / BILLING PROVIDER SECONDARY IDENTIFICATION - 2010BB",
+		RepeatCount: 5,
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
-			"01": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"2U", "EI", "FY", "NF"}},
-			"02": {Mask: rules.MASK_REQUIRED},
-		},
-	},
-	4: rules.SegmentRule{
-		Name:        "REF",
-		Description: "SECONDARY IDENTIFICATION - 2010BB",
-		RepeatCount: 2,
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"G2", "LU"}},
+			"01": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"2U", "EI", "FY", "NF", "G2", "LU"}},
 			"02": {Mask: rules.MASK_REQUIRED},
 		},
 	},
@@ -2494,23 +2489,19 @@ var L2010CARule = rules.SegmentSetRule{
 			"03": {AcceptValues: []string{"F", "M", "U"}},
 		},
 	},
+	// One entry for the two REF segments the reference lists at this position, in any order:
+	//   Property and Casualty Claim Number (REF01 Y4): optional, max 1
+	//   Property and Casualty Patient Identifier (REF01 1W, SY): optional, max 1
 	4: rules.SegmentRule{
 		Name:        "REF",
-		Description: "CLAIM INFORMATION - 2010CA",
+		Description: "PROPERTY AND CASUALTY CLAIM NUMBER / PROPERTY AND CASUALTY PATIENT IDENTIFIER - 2010CA",
+		RepeatCount: 2,
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"Y4"}},
+			"01": {AcceptValues: []string{"Y4", "1W", "SY"}},
 		},
 	},
 	5: rules.SegmentRule{
-		Name:        "REF",
-		Description: "CLAIM INFORMATION - 2010CA",
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"1W", "SY"}},
-		},
-	},
-	6: rules.SegmentRule{
 		Name:        "PER",
 		Description: "CLAIM INFORMATION - 2010CA",
 		Mask:        rules.MASK_OPTIONAL,
