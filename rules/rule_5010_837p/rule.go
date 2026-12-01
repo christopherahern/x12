@@ -475,55 +475,35 @@ var L2300Rule = rules.SegmentSetRule{
 			"20": {Mask: rules.MASK_OPTIONAL},
 		},
 	},
+	// One entry for the sixteen DTP segments the reference lists at this position, in any order
+	// (all optional; 15 with max 1 and one with max 2, so 17 in all):
+	//   Date - Onset of Current Illness or Symptom (DTP01 431): max 1
+	//   Date - Initial Treatment Date (DTP01 454): max 1
+	//   Date - Last Seen Date (DTP01 304): max 1
+	//   Date - Acute Manifestation (DTP01 453): max 1
+	//   Date - Accident (DTP01 439): max 1
+	//   Date - Last Menstrual Period (DTP01 484): max 1
+	//   Date - Last X-ray Date (DTP01 455): max 1
+	//   Date - Hearing and Vision Prescription Date (DTP01 471): max 1
+	//   Date - Disability Dates (DTP01 314, 360, 361): max 1
+	//   Date - Last Worked (DTP01 297): max 1
+	//   Date - Authorized Return to Work (DTP01 296): max 1
+	//   Date - Admission (DTP01 435): max 1
+	//   Date - Discharge (DTP01 096): max 1
+	//   Date - Assumed and Relinquished Care Dates (DTP01 090, 091): max 2
+	//   Date - Property and Casualty Date of First Contact (DTP01 444): max 1
+	//   Date - Repricer Received Date (DTP01 050): max 1
 	1: rules.SegmentRule{
 		Name:        "DTP",
-		Description: "DATE ONSET OF CURRENT ILLNESS OR SYMPTOM - 2300",
-		RepeatCount: 8,
+		Description: "CLAIM DATES - 2300",
+		RepeatCount: 17,
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"431", "454", "304", "453", "439", "484", "455", "471"}},
-			"02": {AcceptValues: []string{"D8"}},
-		},
-	},
-	2: rules.SegmentRule{
-		Name:        "DTP",
-		Description: "DISABILITY DATES - 2300",
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"314", "360", "361"}},
+			"01": {AcceptValues: []string{"431", "454", "304", "453", "439", "484", "455", "471", "314", "360", "361", "297", "296", "435", "096", "090", "091", "444", "050"}},
 			"02": {AcceptValues: []string{"D8", "RD8"}},
 		},
 	},
-	3: rules.SegmentRule{
-		Name:        "DTP",
-		Description: "DATE OF DISCHARGE - 2300",
-		RepeatCount: 4,
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"297", "296", "435", "096"}},
-			"02": {AcceptValues: []string{"D8"}},
-		},
-	},
-	4: rules.SegmentRule{
-		Name:        "DTP",
-		Description: "DATE OF DISCHARGE - 2300",
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"090", "091"}},
-			"02": {AcceptValues: []string{"D8"}},
-		},
-	},
-	5: rules.SegmentRule{
-		Name:        "DTP",
-		Description: "DATE OF DISCHARGE - 2300",
-		RepeatCount: 2,
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"444", "050"}},
-			"02": {AcceptValues: []string{"D8"}},
-		},
-	},
-	6: rules.SegmentRule{
+	2: rules.SegmentRule{
 		Name:        "PWK",
 		Description: "CLAIM SUPPLEMENTAL INFORMATION - 2300",
 		RepeatCount: 10,
@@ -537,7 +517,7 @@ var L2300Rule = rules.SegmentSetRule{
 			"06": {Mask: rules.MASK_OPTIONAL},
 		},
 	},
-	7: rules.SegmentRule{
+	3: rules.SegmentRule{
 		Name:        "CN1",
 		Description: "CONTACT INFORMATION - 2300",
 		Mask:        rules.MASK_OPTIONAL,
@@ -549,7 +529,7 @@ var L2300Rule = rules.SegmentSetRule{
 			"06": {Mask: rules.MASK_OPTIONAL},
 		},
 	},
-	8: rules.SegmentRule{
+	4: rules.SegmentRule{
 		Name:        "AMT",
 		Description: "PATIENT AMOUNT PAID - 2300",
 		Mask:        rules.MASK_OPTIONAL,
@@ -557,42 +537,42 @@ var L2300Rule = rules.SegmentSetRule{
 			"01": {AcceptValues: []string{"F5"}},
 		},
 	},
-	9: rules.SegmentRule{
+	// One entry for the fourteen REF segments the reference lists at this position, in any order
+	// (all optional, each with max 1, so 14 in all):
+	//   Service Authorization Exception Code (REF01 4N; REF02 1 to 7)
+	//   Mandatory Medicare (Section 4081) Crossover Indicator (REF01 F5; REF02 Y or N)
+	//   Mammography Certification Number (REF01 EW)
+	//   Referral Number (REF01 9F)
+	//   Prior Authorization (REF01 G1)
+	//   Payer Claim Control Number (REF01 F8)
+	//   Clinical Laboratory Improvement Amendment (CLIA) Number (REF01 X4)
+	//   Repriced Claim Number (REF01 9A)
+	//   Adjusted Repriced Claim Number (REF01 9C)
+	//   Investigational Device Exemption Number (REF01 LX)
+	//   Claim Identifier For Transmission Intermediaries (REF01 D9)
+	//   Medical Record Number (REF01 EA)
+	//   Demonstration Project Identifier (REF01 P4)
+	//   Care Plan Oversight (REF01 1J)
+	// The engine cannot check REF02 by qualifier.
+	5: rules.SegmentRule{
 		Name:        "REF",
-		Description: "SERVICE AUTHORIZATION EXCEPTION CODE - 2300",
+		Description: "CLAIM REFERENCE IDENTIFICATION - 2300",
+		RepeatCount: 14,
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"4N"}},
-			"02": {AcceptValues: []string{"1", "2", "3", "4", "5", "6", "7"}},
+			"01": {AcceptValues: []string{"4N", "F5", "EW", "9F", "G1", "F8", "X4", "9A", "9C", "LX", "D9", "EA", "P4", "1J"}},
 		},
 	},
-	10: rules.SegmentRule{
-		Name:        "REF",
-		Description: "SERVICE AUTHORIZATION EXCEPTION CODE - 2300",
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"F5"}},
-			"02": {AcceptValues: []string{"Y", "N"}},
-		},
-	},
-	11: rules.SegmentRule{
-		Name:        "REF",
-		Description: "SERVICE AUTHORIZATION EXCEPTION CODE - 2300",
-		RepeatCount: 12,
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"EW", "9F", "G1", "F8", "X4", "9A", "9C", "LX", "D9", "EA", "P4", "1J"}},
-		},
-	},
-	12: rules.SegmentRule{
+	6: rules.SegmentRule{
 		Name:        "K3",
 		Description: "FILE INFORMATION - 2300",
+		RepeatCount: 10,
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_REQUIRED},
 		},
 	},
-	13: rules.SegmentRule{
+	7: rules.SegmentRule{
 		Name:        "NTE",
 		Description: "CLAIM NOTE - 2300",
 		Mask:        rules.MASK_OPTIONAL,
@@ -600,7 +580,7 @@ var L2300Rule = rules.SegmentSetRule{
 			"01": {AcceptValues: []string{"ADD", "CER", "DCP", "DGN", "TPO"}},
 		},
 	},
-	14: rules.SegmentRule{
+	8: rules.SegmentRule{
 		Name:        "CR1",
 		Description: "AMBULANCE TRANSPORT INFORMATION - 2300",
 		Mask:        rules.MASK_OPTIONAL,
@@ -616,7 +596,7 @@ var L2300Rule = rules.SegmentSetRule{
 			"10": {Mask: rules.MASK_OPTIONAL},
 		},
 	},
-	15: rules.SegmentRule{
+	9: rules.SegmentRule{
 		Name:        "CR2",
 		Description: "SERVICE INFORMATION - 2300",
 		Mask:        rules.MASK_OPTIONAL,
@@ -635,7 +615,7 @@ var L2300Rule = rules.SegmentSetRule{
 			"12": {Mask: rules.MASK_NOTUSED, AcceptValues: []string{"Y", "N"}},
 		},
 	},
-	16: rules.SegmentRule{
+	10: rules.SegmentRule{
 		Name:        "CRC",
 		Description: "AMBULANCE CERTIFICATION - 2300",
 		RepeatCount: 3,
@@ -650,7 +630,7 @@ var L2300Rule = rules.SegmentSetRule{
 			"07": {Mask: rules.MASK_OPTIONAL, AcceptValues: []string{"01", "04", "05", "06", "07", "08", "09", "12"}},
 		},
 	},
-	17: rules.SegmentRule{
+	11: rules.SegmentRule{
 		Name:        "CRC",
 		Description: "PATIENT CONDITION INFORMATION: VISION - 2300",
 		RepeatCount: 3,
@@ -665,7 +645,7 @@ var L2300Rule = rules.SegmentSetRule{
 			"07": {Mask: rules.MASK_OPTIONAL, AcceptValues: []string{"L1", "L2", "L3", "L4", "L5"}},
 		},
 	},
-	18: rules.SegmentRule{
+	12: rules.SegmentRule{
 		Name:        "CRC",
 		Description: "HOMEBOUND INDICATOR - 2300",
 		Mask:        rules.MASK_OPTIONAL,
@@ -679,7 +659,7 @@ var L2300Rule = rules.SegmentSetRule{
 			"07": {Mask: rules.MASK_NOTUSED},
 		},
 	},
-	19: rules.SegmentRule{
+	13: rules.SegmentRule{
 		Name:        "CRC",
 		Description: "EPSDT REFERRAL - 2300",
 		Mask:        rules.MASK_OPTIONAL,
@@ -693,7 +673,7 @@ var L2300Rule = rules.SegmentSetRule{
 			"07": {Mask: rules.MASK_NOTUSED},
 		},
 	},
-	20: rules.SegmentRule{
+	14: rules.SegmentRule{
 		Name:        "HI",
 		Description: "HEALTH CARE DIAGNOSIS CODE - 2300",
 		Mask:        rules.MASK_REQUIRED,
@@ -835,7 +815,7 @@ var L2300Rule = rules.SegmentSetRule{
 			},
 		},
 	},
-	21: rules.SegmentRule{
+	15: rules.SegmentRule{
 		Name:        "HI",
 		Description: "HEALTH CARE DIAGNOSIS CODE - 2300",
 		Mask:        rules.MASK_OPTIONAL,
@@ -967,7 +947,7 @@ var L2300Rule = rules.SegmentSetRule{
 			},
 		},
 	},
-	22: rules.SegmentRule{
+	16: rules.SegmentRule{
 		Name:        "HI",
 		Description: "HEALTH CARE DIAGNOSIS CODE - 2300",
 		Mask:        rules.MASK_OPTIONAL,
@@ -1111,7 +1091,7 @@ var L2300Rule = rules.SegmentSetRule{
 			},
 		},
 	},
-	23: rules.SegmentRule{
+	17: rules.SegmentRule{
 		Name:        "HCP",
 		Description: "SERVICE INFORMATION - 2300",
 		Mask:        rules.MASK_OPTIONAL,
@@ -1153,7 +1133,8 @@ var L2310ARule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "REF",
-		Description: "REFERRING PROVIDER NAME - 2310A",
+		Description: "REFERRING PROVIDER SECONDARY IDENTIFICATION - 2310A",
+		RepeatCount: 3,
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"0B", "1G", "G2"}},
@@ -1379,9 +1360,13 @@ var L2320Rule = rules.SegmentSetRule{
 			"01": {AcceptValues: []string{"CO", "CR", "OA", "PI", "PR"}},
 		},
 	},
+	// One entry for the three AMT segments the reference lists at this position, in any order:
+	//   Coordination of Benefits (COB) Payer Paid Amount (AMT01 D): optional, max 1
+	//   Coordination of Benefits (COB) Total Non-Covered Amount (AMT01 A8): optional, max 1
+	//   Remaining Patient Liability (AMT01 EAF): optional, max 1
 	2: rules.SegmentRule{
 		Name:        "AMT",
-		Description: "OTHER SUBSCRIBER INFORMATION - 2320",
+		Description: "COORDINATION OF BENEFITS (COB) AMOUNTS - 2320",
 		RepeatCount: 3,
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
@@ -1392,8 +1377,8 @@ var L2320Rule = rules.SegmentSetRule{
 	},
 	3: rules.SegmentRule{
 		Name:        "OI",
-		Description: "OTHER SUBSCRIBER INFORMATION - 2320",
-		Mask:        rules.MASK_OPTIONAL,
+		Description: "OTHER INSURANCE COVERAGE INFORMATION - 2320",
+		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_NOTUSED},
 			"02": {Mask: rules.MASK_NOTUSED},
@@ -1496,46 +1481,19 @@ var L2330BRule = rules.SegmentSetRule{
 			"02": {AcceptValues: []string{"D8"}},
 		},
 	},
+	// One entry for the five REF segments the reference lists at this position, in any order:
+	//   Other Payer Secondary Identifier (REF01 2U, EI, FY, NF): optional, max 2
+	//   Other Payer Prior Authorization Number (REF01 G1): optional, max 1
+	//   Other Payer Referral Number (REF01 9F): optional, max 1
+	//   Other Payer Claim Adjustment Indicator (REF01 T4; REF02 Y): optional, max 1
+	//   Other Payer Claim Control Number (REF01 F8): optional, max 1
 	4: rules.SegmentRule{
 		Name:        "REF",
-		Description: "OTHER PAYER INFORMATION - 2330B",
-		Mask:        rules.MASK_OPTIONAL,
-		RepeatCount: 2,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"2U", "EI", "FY", "NF"}},
-		},
-	},
-	5: rules.SegmentRule{
-		Name:        "REF",
-		Description: "OTHER PAYER INFORMATION - 2330B",
+		Description: "OTHER PAYER REFERENCE IDENTIFICATION - 2330B",
+		RepeatCount: 6,
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"G1"}},
-		},
-	},
-	6: rules.SegmentRule{
-		Name:        "REF",
-		Description: "OTHER PAYER INFORMATION - 2330B",
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"9F"}},
-		},
-	},
-	7: rules.SegmentRule{
-		Name:        "REF",
-		Description: "OTHER PAYER INFORMATION - 2330B",
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"T4"}},
-			"02": {AcceptValues: []string{"Y"}},
-		},
-	},
-	8: rules.SegmentRule{
-		Name:        "REF",
-		Description: "OTHER PAYER INFORMATION - 2330B",
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"F8"}},
+			"01": {AcceptValues: []string{"2U", "EI", "FY", "NF", "G1", "9F", "T4", "F8"}},
 		},
 	},
 }
@@ -1671,9 +1629,9 @@ var L2330GRule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "REF",
-		Description: "OTHER PAYMENT REFERRING PROVIDER - 2330G",
+		Description: "OTHER PAYER BILLING PROVIDER SECONDARY IDENTIFICATION - 2330G",
 		Mask:        rules.MASK_REQUIRED,
-		RepeatCount: 3,
+		RepeatCount: 2,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"G2", "LU"}},
 		},

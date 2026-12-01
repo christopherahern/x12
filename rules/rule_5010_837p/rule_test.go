@@ -1447,8 +1447,8 @@ func TestRule_LeadSegments(t *testing.T) {
 			body: replace(t, body, "NM1*77*", 1),
 		},
 		{
-			name: "identification of a provider without a name (loop 2310B)",
-			body: replace(t, body, "NM1*82*", 1),
+			name: "identification of a provider without a name (loop 2310A)",
+			body: replace(t, body, "NM1*DN*", 1),
 		},
 		{
 			name: "identification of a line provider without a name (loop 2420)",
@@ -1586,6 +1586,120 @@ func TestRule_SubscriberAndPatientIdentifiers(t *testing.T) {
 		{
 			name: "pay-to plan with three references",
 			body: payToPlan("REF*2U*PLAN9", "REF*EI*569999998", "REF*FY*OFFICE1"),
+		},
+	}
+	for _, tc := range rejects {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := parse(build(t, tc.body))
+			require.Error(t, err)
+		})
+	}
+}
+
+// The claim loops follow the reference: the dates and the references of a claim come in any order.
+func TestRule_ClaimDatesAndReferences(t *testing.T) {
+	_, body, _ := sampleParts(t)
+
+	claimWith := func(add ...string) []string {
+		return after(t, body, "CLM*", 1, add...)
+	}
+	otherPayerWith := func(add ...string) []string {
+		return after(t, after(t, body, "N4*SOMEWHERE*", 1, otherPayer("PAYER2")...), "NM1*PR*2*OTHER PAYER*", 1, add...)
+	}
+
+	everyDate := []string{
+		"DTP*431*D8*20070101", "DTP*454*D8*20070102", "DTP*304*D8*20070103", "DTP*453*D8*20070104",
+		"DTP*439*D8*20070105", "DTP*484*D8*20070106", "DTP*455*D8*20070107", "DTP*471*D8*20070108",
+		"DTP*314*RD8*20070101-20070109", "DTP*297*D8*20070110", "DTP*296*D8*20070111", "DTP*435*D8*20070112",
+		"DTP*096*D8*20070113", "DTP*090*D8*20070114", "DTP*091*D8*20070115", "DTP*444*D8*20070116", "DTP*050*D8*20070117",
+	}
+	everyReference := []string{
+		"REF*4N*1", "REF*F5*N", "REF*EW*MAMMO1", "REF*9F*REFERRAL1", "REF*G1*AUTH1", "REF*F8*PAYERCLAIM1", "REF*X4*34D1234567",
+		"REF*9A*REPRICED1", "REF*9C*ADJUSTED1", "REF*LX*IDE1", "REF*D9*CLEARINGHOUSE1", "REF*EA*RECORD1", "REF*P4*DEMO1", "REF*1J*CPO1",
+	}
+	reversed := func(in []string) []string {
+		out := make([]string, 0, len(in))
+		for i := len(in) - 1; i >= 0; i-- {
+			out = append(out, in[i])
+		}
+		return out
+	}
+
+	accepts := []struct {
+		name string
+		body []string
+		path string
+		n    int
+	}{
+		{name: "every date of a claim in the order of the guide", body: claimWith(everyDate...), path: "2300/DTP", n: 17},
+		{name: "every date of a claim in the opposite order", body: claimWith(reversed(everyDate)...), path: "2300/DTP", n: 17},
+		{name: "admission date before the onset of the illness", body: claimWith("DTP*435*D8*20070112", "DTP*431*D8*20070101"), path: "2300/DTP", n: 2},
+		{name: "assumed and relinquished care dates", body: claimWith("DTP*090*D8*20070114", "DTP*091*D8*20070115"), path: "2300/DTP", n: 2},
+		{name: "every reference of a claim in the order of the guide", body: claimWith(everyReference...), path: "2300/REF", n: 14},
+		{name: "every reference of a claim in the opposite order", body: claimWith(reversed(everyReference)...), path: "2300/REF", n: 14},
+		{name: "medical record number before the service authorization exception code", body: claimWith("REF*EA*RECORD1", "REF*4N*1"), path: "2300/REF", n: 2},
+		{
+			name: "three identifications of a referring provider",
+			body: after(t, body, "REF*1G*T32418", 1, "REF*0B*LICENSE1", "REF*G2*COMMERCIAL1"),
+			// two more than the one of each of the eight claims
+			path: "2300/2310A/REF", n: 10,
+		},
+		{
+			name: "references of another payer in the order of the guide",
+			body: otherPayerWith("REF*2U*PAYER2", "REF*FY*OFFICE2", "REF*G1*AUTH2", "REF*9F*REFERRAL2", "REF*T4*Y", "REF*F8*CLAIM2"),
+			path: "2300/2320/2330B/REF", n: 6,
+		},
+		{
+			name: "claim control number of another payer before its identifier",
+			body: otherPayerWith("REF*F8*CLAIM2", "REF*2U*PAYER2"),
+			path: "2300/2320/2330B/REF", n: 2,
+		},
+		{
+			name: "two identifications of the billing provider of another payer",
+			body: otherPayerWith("NM1*85*2", "REF*G2*COMMERCIAL1", "REF*LU*LOCATION1"),
+			path: "2300/2320/2330G/REF", n: 2,
+		},
+	}
+	for _, tc := range accepts {
+		t.Run(tc.name, func(t *testing.T) {
+			raw := build(t, tc.body)
+
+			f, err := parse(raw)
+			require.NoError(t, err)
+			require.Equal(t, raw, f.String())
+
+			paths := transactionPaths(t, f)
+			require.Len(t, paths, len(tc.body))
+			require.Equal(t, tc.n, count(paths, "2000A/2000B/"+tc.path))
+		})
+	}
+
+	rejects := []struct {
+		name string
+		body []string
+	}{
+		{name: "eighteen dates of a claim", body: claimWith(append(append([]string{}, everyDate...), "DTP*431*D8*20070118")...)},
+		{name: "date with a qualifier the guide does not list", body: claimWith("DTP*472*D8*20070118")},
+		{name: "fifteen references of a claim", body: claimWith(append(append([]string{}, everyReference...), "REF*EA*RECORD2")...)},
+		{name: "reference with a qualifier the guide does not list", body: claimWith("REF*ZZ*1")},
+		{
+			name: "four identifications of a referring provider",
+			body: after(t, body, "REF*1G*T32418", 1, "REF*0B*LICENSE1", "REF*G2*COMMERCIAL1", "REF*G2*COMMERCIAL2"),
+		},
+		{
+			name: "other subscriber without OI",
+			body: after(t, body, "N4*SOMEWHERE*", 1,
+				"SBR*S*18*GRP1******CI",
+				"NM1*IL*1*SMITH****MI*W1234",
+				"NM1*PR*2*OTHER PAYER*****PI*PAYER2"),
+		},
+		{
+			name: "seven references of another payer",
+			body: otherPayerWith("REF*2U*PAYER2", "REF*FY*OFFICE2", "REF*G1*AUTH2", "REF*9F*REFERRAL2", "REF*T4*Y", "REF*F8*CLAIM2", "REF*NF*NAIC2"),
+		},
+		{
+			name: "three identifications of the billing provider of another payer",
+			body: otherPayerWith("NM1*85*2", "REF*G2*COMMERCIAL1", "REF*LU*LOCATION1", "REF*G2*COMMERCIAL2"),
 		},
 	}
 	for _, tc := range rejects {
