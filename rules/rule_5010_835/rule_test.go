@@ -353,6 +353,30 @@ func TestRule_Accepts(t *testing.T) {
 			},
 		},
 		{
+			name: "ninety-nine adjustments and remark codes of a service",
+			body: with(replace(t, body, "CAS*PR*", 1, repeat(99, "CAS*CO*45*%d.00")...), repeat(99, "LQ*HE*N%d")...),
+			paths: map[string]int{
+				"2000/2100/2110/SVC": 1,
+				"2000/2100/2110/CAS": 99,
+				"2000/2100/2110/LQ":  99,
+			},
+		},
+		{
+			name: "claim without services",
+			body: body[:index(t, body, "SVC*", 1)],
+			paths: map[string]int{
+				"2000/2100/CLP":      1,
+				"2000/2100/2110/SVC": 0,
+			},
+		},
+		{
+			name: "remittance without claims",
+			body: body[:index(t, body, "LX*", 1)],
+			paths: map[string]int{
+				"2000/LX": 0,
+			},
+		},
+		{
 			name: "two claims, each with two services",
 			body: with(body,
 				"SVC*HC:74177*100.00*80.00**1",
@@ -481,6 +505,34 @@ func TestRule_Rejects(t *testing.T) {
 		{
 			name: "header number without a claim",
 			body: with(body, "LX*2"),
+		},
+		{
+			name: "service segments without SVC",
+			body: replace(t, body, "SVC*", 1),
+		},
+		{
+			name: "second service without SVC",
+			body: with(body, "DTM*472*20220806", "CAS*CO*45*10.00"),
+		},
+		{
+			name: "one hundred adjustments of a service",
+			body: after(t, body, "CAS*PR*", 1, repeat(99, "CAS*CO*45*%d.00")...),
+		},
+		{
+			name: "one hundred remark codes of a service",
+			body: with(body, repeat(100, "LQ*HE*N%d")...),
+		},
+		{
+			name: "three dates of a service",
+			body: after(t, body, "DTM*472*", 1, "DTM*150*20220805", "DTM*151*20220805"),
+		},
+		{
+			name: "claims without LX",
+			body: replace(t, body, "LX*", 1),
+		},
+		{
+			name: "claims without LX or a provider summary",
+			body: replace(t, replace(t, body, "LX*", 1), "TS3*", 1),
 		},
 		{
 			name: "GS08 of the professional claim",
