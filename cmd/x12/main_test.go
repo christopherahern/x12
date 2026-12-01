@@ -182,6 +182,10 @@ func TestDetectRule(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "5010_837p", name)
 
+	name, _, err = detectRule(isa + "GS*HC*A*B*20120419*2125*1*X*005010X222A2~")
+	require.NoError(t, err)
+	require.Equal(t, "5010_837p", name)
+
 	name, _, err = detectRule(isa + "\nGS*RA*A*B*20120419*2125*1*X*004010STP820~")
 	require.NoError(t, err)
 	require.Equal(t, "stp_820", name)

@@ -1807,3 +1807,53 @@ func TestRule_LineDatesAndAttachments(t *testing.T) {
 	require.Equal(t, 1, L2410Rule[2].Repeat())
 	require.Len(t, L2440Rule, 1)
 }
+
+// The guide is sent as 005010X222A1, and the reference gives it the identifier 005010X222A2.
+// Both are accepted in GS08 and ST03.
+func TestRule_Versions(t *testing.T) {
+	require.Equal(t, "837P(005010X222A1 / X222A2)", InterchangeRule.Name)
+	require.Equal(t, []string{"005010X222A1", "005010X222A2"}, InterchangeRule.Group.GS.Elements["08"].AcceptValues)
+	require.Equal(t, []string{"005010X222A1", "005010X222A2"}, InterchangeRule.Group.Trans.ST.Elements["03"].AcceptValues)
+
+	raw := readSample(t)
+	const gs08, st03 = "*X*005010X222A1~", "ST*837*000000533*005010X222A1~"
+	require.Equal(t, 1, strings.Count(raw, gs08))
+	require.Equal(t, 1, strings.Count(raw, st03))
+
+	for _, g := range []string{"005010X222A1", "005010X222A2"} {
+		for _, s := range []string{"005010X222A1", "005010X222A2"} {
+			t.Run("GS08 "+g+" ST03 "+s, func(t *testing.T) {
+				changed := strings.Replace(strings.Replace(raw, gs08, "*X*"+g+"~", 1), st03, "ST*837*000000533*"+s+"~", 1)
+
+				f, err := parse(changed)
+				require.NoError(t, err)
+				require.Equal(t, changed, f.String())
+			})
+		}
+	}
+
+	for _, version := range []string{"005010X223A2", "005010X223A3", "005010X222", "005010X224A2", "004010X098A1"} {
+		t.Run("GS08 "+version, func(t *testing.T) {
+			_, err := parse(strings.Replace(raw, gs08, "*X*"+version+"~", 1))
+			require.Error(t, err)
+		})
+		t.Run("ST03 "+version, func(t *testing.T) {
+			_, err := parse(strings.Replace(raw, st03, "ST*837*000000533*"+version+"~", 1))
+			require.Error(t, err)
+		})
+	}
+}
+
+// Descriptions are the names the reference gives the segments.
+func TestRule_Descriptions(t *testing.T) {
+	require.Equal(t, "BILLING PROVIDER HIERARCHICAL LEVEL - 2000A", L2000ARule[0].Description)
+	require.Equal(t, "BILLING PROVIDER TAX IDENTIFICATION - 2010AA", L2010AARule[3].Description)
+	require.Equal(t, "BILLING PROVIDER UPIN/LICENSE INFORMATION - 2010AA", L2010AARule[4].Description)
+	require.Equal(t, "SUBSCRIBER NAME - 2010BA", L2010BARule[0].Description)
+	require.Equal(t, "PATIENT NAME - 2010CA", L2010CARule[0].Description)
+	require.Equal(t, "CONTRACT INFORMATION - 2300", L2300Rule[3].Description)
+	require.Equal(t, "OTHER PAYER RENDERING PROVIDER - 2330D", L2330DRule[0].Description)
+	require.Equal(t, "PROFESSIONAL SERVICE - 2400", L2400Rule[1].Description)
+	require.Equal(t, "LINE ADJUDICATION INFORMATION - 2430", L2430Rule[0].Description)
+	require.Equal(t, "FORM IDENTIFICATION CODE - 2440", L2440Rule[0].Description)
+}

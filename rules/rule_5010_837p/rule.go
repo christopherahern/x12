@@ -2,10 +2,11 @@
 // Use of this source code is governed by an Apache License
 // license that can be found in the LICENSE file.
 
-// 005010X222A1
+// 005010X222A1 / 005010X222A2
 //
-// The structure follows the Stedi reference for the guide:
+// The structure follows the Stedi reference for the guide, which labels it 005010X222A2:
 // https://www.stedi.com/edi/hipaa/transaction-set/837-Q1
+// The guide is sent as 005010X222A1 in GS08 and ST03. Both are accepted.
 //
 // Where the reference lists several segments with one ID at one position of a loop, it does not
 // fix their order. The engine matches the entries of a loop in the order listed, so such segments
@@ -69,7 +70,7 @@ var L1000BRule = rules.SegmentSetRule{
 var L2000ARule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "HL",
-		Description: "HIERARCHICAL LEVEL - 2000A",
+		Description: "BILLING PROVIDER HIERARCHICAL LEVEL - 2000A",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"02": {Mask: rules.MASK_NOTUSED},
@@ -79,7 +80,7 @@ var L2000ARule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "PRV",
-		Description: "BILLING / PAY-TO PROVIDER SPECIALTY - 2000A",
+		Description: "BILLING PROVIDER SPECIALTY INFORMATION - 2000A",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"BI"}},
@@ -135,7 +136,7 @@ var L2010AARule = rules.SegmentSetRule{
 	},
 	3: rules.SegmentRule{
 		Name:        "REF",
-		Description: "BILLING PROVIDER SECONDARY IDENTIFICATION - 2010AA",
+		Description: "BILLING PROVIDER TAX IDENTIFICATION - 2010AA",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"EI", "SY"}},
@@ -143,7 +144,7 @@ var L2010AARule = rules.SegmentSetRule{
 	},
 	4: rules.SegmentRule{
 		Name:        "REF",
-		Description: "BILLING PROVIDER SECONDARY IDENTIFICATION - 2010AA",
+		Description: "BILLING PROVIDER UPIN/LICENSE INFORMATION - 2010AA",
 		RepeatCount: 2,
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
@@ -171,7 +172,7 @@ var L2010AARule = rules.SegmentSetRule{
 var L2010ABRule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "NM1",
-		Description: "PAY TO ADDRESS NAME - 2010AB",
+		Description: "PAY-TO ADDRESS NAME - 2010AB",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"87"}},
@@ -186,7 +187,7 @@ var L2010ABRule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "N3",
-		Description: "PAY-TO ADDRESS - 2010AB",
+		Description: "PAY-TO ADDRESS - ADDRESS - 2010AB",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -195,7 +196,7 @@ var L2010ABRule = rules.SegmentSetRule{
 	2: rules.SegmentRule{
 		Name:        "N4",
 		Mask:        rules.MASK_REQUIRED,
-		Description: "PAY-TO ADDRESS - 2010AB",
+		Description: "PAY-TO ADDRESS CITY, STATE, ZIP CODE - 2010AB",
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_REQUIRED},
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -211,7 +212,7 @@ var L2010ABRule = rules.SegmentSetRule{
 var L2010ACRule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "NM1",
-		Description: "PAY TO PLAN NAME - 2010AC",
+		Description: "PAY-TO PLAN NAME - 2010AC",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"PE"}},
@@ -226,7 +227,7 @@ var L2010ACRule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "N3",
-		Description: "PAY-TO ADDRESS - 2010AC",
+		Description: "PAY-TO PLAN ADDRESS - 2010AC",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -234,7 +235,7 @@ var L2010ACRule = rules.SegmentSetRule{
 	},
 	2: rules.SegmentRule{
 		Name:        "N4",
-		Description: "PAY-TO ADDRESS - 2010AC",
+		Description: "PAY-TO PLAN CITY, STATE, ZIP CODE - 2010AC",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_REQUIRED},
@@ -289,7 +290,7 @@ var L2000BRule = rules.SegmentSetRule{
 	},
 	2: rules.SegmentRule{
 		Name:        "PAT",
-		Description: "SUBSCRIBER INFORMATION - 2000B",
+		Description: "PATIENT INFORMATION - 2000B",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_NOTUSED},
@@ -308,7 +309,7 @@ var L2000BRule = rules.SegmentSetRule{
 var L2010BARule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "NM1",
-		Description: "SUBSCRIBER SECONDARY IDENTIFICATION - 2010BA",
+		Description: "SUBSCRIBER NAME - 2010BA",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"IL"}},
@@ -331,7 +332,7 @@ var L2010BARule = rules.SegmentSetRule{
 	},
 	2: rules.SegmentRule{
 		Name:        "N4",
-		Description: "SUBSCRIBER ADDRESS - 2010BA",
+		Description: "SUBSCRIBER CITY, STATE, ZIP CODE - 2010BA",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_REQUIRED},
@@ -519,7 +520,7 @@ var L2300Rule = rules.SegmentSetRule{
 	},
 	3: rules.SegmentRule{
 		Name:        "CN1",
-		Description: "CONTACT INFORMATION - 2300",
+		Description: "CONTRACT INFORMATION - 2300",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"01", "02", "03", "04", "05", "06", "09"}},
@@ -598,7 +599,7 @@ var L2300Rule = rules.SegmentSetRule{
 	},
 	9: rules.SegmentRule{
 		Name:        "CR2",
-		Description: "SERVICE INFORMATION - 2300",
+		Description: "SPINAL MANIPULATION SERVICE INFORMATION - 2300",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_NOTUSED},
@@ -819,7 +820,7 @@ var L2300Rule = rules.SegmentSetRule{
 	},
 	15: rules.SegmentRule{
 		Name:        "HI",
-		Description: "HEALTH CARE DIAGNOSIS CODE - 2300",
+		Description: "ANESTHESIA RELATED PROCEDURE - 2300",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {
@@ -951,7 +952,7 @@ var L2300Rule = rules.SegmentSetRule{
 	},
 	16: rules.SegmentRule{
 		Name:        "HI",
-		Description: "HEALTH CARE DIAGNOSIS CODE - 2300",
+		Description: "CONDITION INFORMATION - 2300",
 		Mask:        rules.MASK_OPTIONAL,
 		RepeatCount: 2,
 		Elements: rules.ElementSetRule{
@@ -1095,7 +1096,7 @@ var L2300Rule = rules.SegmentSetRule{
 	},
 	17: rules.SegmentRule{
 		Name:        "HCP",
-		Description: "SERVICE INFORMATION - 2300",
+		Description: "CLAIM PRICING/REPRICING INFORMATION - 2300",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"00", "01", "02", "03", "04", "05", "07", "08", "09", "10", "11", "12", "13", "14"}},
@@ -1162,7 +1163,7 @@ var L2310BRule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "PRV",
-		Description: "RENDERING PROVIDER NAME - 2310B",
+		Description: "RENDERING PROVIDER SPECIALTY INFORMATION - 2310B",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"PE"}},
@@ -1171,7 +1172,7 @@ var L2310BRule = rules.SegmentSetRule{
 	},
 	2: rules.SegmentRule{
 		Name:        "REF",
-		Description: "RENDERING PROVIDER NAME - 2310B",
+		Description: "RENDERING PROVIDER SECONDARY IDENTIFICATION - 2310B",
 		RepeatCount: 4,
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
@@ -1183,7 +1184,7 @@ var L2310BRule = rules.SegmentSetRule{
 var L2310CRule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "NM1",
-		Description: "SERVICE FACILITY LOCATION - 2310C",
+		Description: "SERVICE FACILITY LOCATION NAME - 2310C",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"77"}},
@@ -1198,7 +1199,7 @@ var L2310CRule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "N3",
-		Description: "FACILITY LOCATION ADDRESS - 2310C",
+		Description: "SERVICE FACILITY LOCATION ADDRESS - 2310C",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -1206,7 +1207,7 @@ var L2310CRule = rules.SegmentSetRule{
 	},
 	2: rules.SegmentRule{
 		Name:        "N4",
-		Description: "FACILITY LOCATION CITY/STATE/ZIP - 2310C",
+		Description: "SERVICE FACILITY LOCATION CITY, STATE, ZIP CODE - 2310C",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -1215,7 +1216,7 @@ var L2310CRule = rules.SegmentSetRule{
 	},
 	3: rules.SegmentRule{
 		Name:        "REF",
-		Description: "LOCATION SECONDARY IDENTIFICATION - 2310C",
+		Description: "SERVICE FACILITY LOCATION SECONDARY IDENTIFICATION - 2310C",
 		RepeatCount: 3,
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
@@ -1224,7 +1225,7 @@ var L2310CRule = rules.SegmentSetRule{
 	},
 	4: rules.SegmentRule{
 		Name:        "PER",
-		Description: "FACILITY CONTACT INFORMATION - 2310C",
+		Description: "SERVICE FACILITY CONTACT INFORMATION - 2310C",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_OPTIONAL, AcceptValues: []string{"IC"}},
@@ -1257,7 +1258,7 @@ var L2310DRule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "REF",
-		Description: "SUPERVISING SECONDARY IDENTIFICATION - 2310D",
+		Description: "SUPERVISING PROVIDER SECONDARY IDENTIFICATION - 2310D",
 		RepeatCount: 4,
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
@@ -1292,7 +1293,7 @@ var L2310ERule = rules.SegmentSetRule{
 	},
 	2: rules.SegmentRule{
 		Name:        "N4",
-		Description: "AMBULANCE PICK-UP LOCATION CITY/STATE/ZIP - 2310E",
+		Description: "AMBULANCE PICK-UP LOCATION CITY, STATE, ZIP CODE - 2310E",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -1327,7 +1328,7 @@ var L2310FRule = rules.SegmentSetRule{
 	},
 	2: rules.SegmentRule{
 		Name:        "N4",
-		Description: "AMBULANCE DROP-OFF LOCATION CITY/STATE/ZIP - 2310F",
+		Description: "AMBULANCE DROP-OFF LOCATION CITY, STATE, ZIP CODE - 2310F",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -1355,7 +1356,7 @@ var L2320Rule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "CAS",
-		Description: "OTHER SUBSCRIBER INFORMATION - 2320",
+		Description: "CLAIM LEVEL ADJUSTMENTS - 2320",
 		RepeatCount: 5,
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
@@ -1392,7 +1393,7 @@ var L2320Rule = rules.SegmentSetRule{
 	},
 	4: rules.SegmentRule{
 		Name:        "MOA",
-		Description: "OTHER SUBSCRIBER INFORMATION - 2320",
+		Description: "OUTPATIENT ADJUDICATION INFORMATION - 2320",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements:    rules.ElementSetRule{},
 	},
@@ -1424,7 +1425,7 @@ var L2330ARule = rules.SegmentSetRule{
 	},
 	2: rules.SegmentRule{
 		Name:        "N4",
-		Description: "OTHER SUBSCRIBER CITY/STATE/ZIP - 2330A",
+		Description: "OTHER SUBSCRIBER CITY, STATE, ZIP CODE - 2330A",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -1467,7 +1468,7 @@ var L2330BRule = rules.SegmentSetRule{
 	},
 	2: rules.SegmentRule{
 		Name:        "N4",
-		Description: "OTHER PAYER CITY/STATE/ZIP - 2330B",
+		Description: "OTHER PAYER CITY, STATE, ZIP CODE - 2330B",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -1476,7 +1477,7 @@ var L2330BRule = rules.SegmentSetRule{
 	},
 	3: rules.SegmentRule{
 		Name:        "DTP",
-		Description: "OTHER PAYER DATE - 2330B",
+		Description: "CLAIM CHECK OR REMITTANCE DATE - 2330B",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"573"}},
@@ -1503,7 +1504,7 @@ var L2330BRule = rules.SegmentSetRule{
 var L2330CRule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "NM1",
-		Description: "OTHER PAYMENT REFERRING PROVIDER - 2330C",
+		Description: "OTHER PAYER REFERRING PROVIDER - 2330C",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"DN", "P3"}},
@@ -1519,7 +1520,7 @@ var L2330CRule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "REF",
-		Description: "OTHER PAYMENT REFERRING PROVIDER - 2330C",
+		Description: "OTHER PAYER REFERRING PROVIDER SECONDARY IDENTIFICATION - 2330C",
 		Mask:        rules.MASK_REQUIRED,
 		RepeatCount: 3,
 		Elements: rules.ElementSetRule{
@@ -1531,7 +1532,7 @@ var L2330CRule = rules.SegmentSetRule{
 var L2330DRule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "NM1",
-		Description: "OTHER PAYMENT REFERRING PROVIDER - 2330D",
+		Description: "OTHER PAYER RENDERING PROVIDER - 2330D",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"82"}},
@@ -1547,7 +1548,7 @@ var L2330DRule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "REF",
-		Description: "OTHER PAYMENT REFERRING PROVIDER - 2330D",
+		Description: "OTHER PAYER RENDERING PROVIDER SECONDARY IDENTIFICATION - 2330D",
 		Mask:        rules.MASK_REQUIRED,
 		RepeatCount: 3,
 		Elements: rules.ElementSetRule{
@@ -1559,7 +1560,7 @@ var L2330DRule = rules.SegmentSetRule{
 var L2330ERule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "NM1",
-		Description: "OTHER PAYMENT REFERRING PROVIDER - 2330E",
+		Description: "OTHER PAYER SERVICE FACILITY LOCATION - 2330E",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"77"}},
@@ -1575,7 +1576,7 @@ var L2330ERule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "REF",
-		Description: "OTHER PAYMENT REFERRING PROVIDER - 2330E",
+		Description: "OTHER PAYER SERVICE FACILITY LOCATION SECONDARY IDENTIFICATION - 2330E",
 		Mask:        rules.MASK_REQUIRED,
 		RepeatCount: 3,
 		Elements: rules.ElementSetRule{
@@ -1587,7 +1588,7 @@ var L2330ERule = rules.SegmentSetRule{
 var L2330FRule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "NM1",
-		Description: "OTHER PAYMENT REFERRING PROVIDER - 2330F",
+		Description: "OTHER PAYER SUPERVISING PROVIDER - 2330F",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"DQ"}},
@@ -1603,7 +1604,7 @@ var L2330FRule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "REF",
-		Description: "OTHER PAYMENT REFERRING PROVIDER - 2330F",
+		Description: "OTHER PAYER SUPERVISING PROVIDER SECONDARY IDENTIFICATION - 2330F",
 		Mask:        rules.MASK_REQUIRED,
 		RepeatCount: 3,
 		Elements: rules.ElementSetRule{
@@ -1615,7 +1616,7 @@ var L2330FRule = rules.SegmentSetRule{
 var L2330GRule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "NM1",
-		Description: "OTHER PAYMENT REFERRING PROVIDER - 2330G",
+		Description: "OTHER PAYER BILLING PROVIDER - 2330G",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"85"}},
@@ -1643,13 +1644,13 @@ var L2330GRule = rules.SegmentSetRule{
 var L2400Rule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "LX",
-		Description: "SERVICE LINE - 2400",
+		Description: "SERVICE LINE NUMBER - 2400",
 		Mask:        rules.MASK_REQUIRED,
 		Elements:    rules.ElementSetRule{},
 	},
 	1: rules.SegmentRule{
 		Name:        "SV1",
-		Description: "SERVICE LINE - 2400",
+		Description: "PROFESSIONAL SERVICE - 2400",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_REQUIRED},
@@ -1677,7 +1678,7 @@ var L2400Rule = rules.SegmentSetRule{
 	},
 	2: rules.SegmentRule{
 		Name:        "SV5",
-		Description: "SERVICE LINE - 2400",
+		Description: "DURABLE MEDICAL EQUIPMENT SERVICE - 2400",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_REQUIRED},
@@ -1708,7 +1709,7 @@ var L2400Rule = rules.SegmentSetRule{
 	},
 	4: rules.SegmentRule{
 		Name:        "CR1",
-		Description: "CLAIM SUPPLEMENTAL INFORMATION - 2400",
+		Description: "AMBULANCE TRANSPORT INFORMATION - 2400",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_OPTIONAL, AcceptValues: []string{"LB"}},
@@ -1725,7 +1726,7 @@ var L2400Rule = rules.SegmentSetRule{
 	},
 	5: rules.SegmentRule{
 		Name:        "CR3",
-		Description: "CLAIM SUPPLEMENTAL INFORMATION - 2400",
+		Description: "DURABLE MEDICAL EQUIPMENT CERTIFICATION - 2400",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"I", "R", "S"}},
@@ -1919,7 +1920,7 @@ var L2400Rule = rules.SegmentSetRule{
 var L2410Rule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "LIN",
-		Description: "DRUG INFORMATION - 2410",
+		Description: "DRUG IDENTIFICATION - 2410",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_OPTIONAL},
@@ -1962,7 +1963,7 @@ var L2410Rule = rules.SegmentSetRule{
 var L2420ARule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "NM1",
-		Description: "RENDERING PROVIDER - 2420A",
+		Description: "RENDERING PROVIDER NAME - 2420A",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"82"}},
@@ -1978,7 +1979,7 @@ var L2420ARule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "PRV",
-		Description: "RENDERING PROVIDER - 2420A",
+		Description: "RENDERING PROVIDER SPECIALTY INFORMATION - 2420A",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"PE"}},
@@ -1987,7 +1988,7 @@ var L2420ARule = rules.SegmentSetRule{
 	},
 	2: rules.SegmentRule{
 		Name:        "REF",
-		Description: "RENDERING PROVIDER - 2420A",
+		Description: "RENDERING PROVIDER SECONDARY IDENTIFICATION - 2420A",
 		Mask:        rules.MASK_OPTIONAL,
 		RepeatCount: 20,
 		Elements: rules.ElementSetRule{
@@ -1999,7 +2000,7 @@ var L2420ARule = rules.SegmentSetRule{
 var L2420BRule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "NM1",
-		Description: "PURCHASED SERVICE PROVIDER - 2420B",
+		Description: "PURCHASED SERVICE PROVIDER NAME - 2420B",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"QB"}},
@@ -2015,7 +2016,7 @@ var L2420BRule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "REF",
-		Description: "PURCHASED SERVICE PROVIDER - 2420B",
+		Description: "PURCHASED SERVICE PROVIDER SECONDARY IDENTIFICATION - 2420B",
 		Mask:        rules.MASK_OPTIONAL,
 		RepeatCount: 20,
 		Elements: rules.ElementSetRule{
@@ -2027,7 +2028,7 @@ var L2420BRule = rules.SegmentSetRule{
 var L2420CRule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "NM1",
-		Description: "SERVICE FACILITY - 2420C",
+		Description: "SERVICE FACILITY LOCATION NAME - 2420C",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"77"}},
@@ -2043,7 +2044,7 @@ var L2420CRule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "N3",
-		Description: "SERVICE FACILITY - 2420C",
+		Description: "SERVICE FACILITY LOCATION ADDRESS - 2420C",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -2051,7 +2052,7 @@ var L2420CRule = rules.SegmentSetRule{
 	},
 	2: rules.SegmentRule{
 		Name:        "N4",
-		Description: "SERVICE FACILITY - 2420C",
+		Description: "SERVICE FACILITY LOCATION CITY, STATE, ZIP CODE - 2420C",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -2060,7 +2061,7 @@ var L2420CRule = rules.SegmentSetRule{
 	},
 	3: rules.SegmentRule{
 		Name:        "REF",
-		Description: "SERVICE FACILITY - 2420C",
+		Description: "SERVICE FACILITY LOCATION SECONDARY IDENTIFICATION - 2420C",
 		Mask:        rules.MASK_OPTIONAL,
 		RepeatCount: 3,
 		Elements: rules.ElementSetRule{
@@ -2072,7 +2073,7 @@ var L2420CRule = rules.SegmentSetRule{
 var L2420DRule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "NM1",
-		Description: "SUPERVISING PROVIDER IDENTIFICATION - 2420D",
+		Description: "SUPERVISING PROVIDER NAME - 2420D",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"DQ"}},
@@ -2088,7 +2089,7 @@ var L2420DRule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "REF",
-		Description: "SUPERVISING PROVIDER IDENTIFICATION - 2420D",
+		Description: "SUPERVISING PROVIDER SECONDARY IDENTIFICATION - 2420D",
 		Mask:        rules.MASK_OPTIONAL,
 		RepeatCount: 20,
 		Elements: rules.ElementSetRule{
@@ -2100,7 +2101,7 @@ var L2420DRule = rules.SegmentSetRule{
 var L2420ERule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "NM1",
-		Description: "ORDERING PROVIDER - 2420E",
+		Description: "ORDERING PROVIDER NAME - 2420E",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"DK"}},
@@ -2116,7 +2117,7 @@ var L2420ERule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "N3",
-		Description: "ORDERING PROVIDER - 2420E",
+		Description: "ORDERING PROVIDER ADDRESS - 2420E",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -2124,7 +2125,7 @@ var L2420ERule = rules.SegmentSetRule{
 	},
 	2: rules.SegmentRule{
 		Name:        "N4",
-		Description: "ORDERING PROVIDER - 2420E",
+		Description: "ORDERING PROVIDER CITY, STATE, ZIP CODE - 2420E",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -2133,7 +2134,7 @@ var L2420ERule = rules.SegmentSetRule{
 	},
 	3: rules.SegmentRule{
 		Name:        "REF",
-		Description: "ORDERING PROVIDER - 2420E",
+		Description: "ORDERING PROVIDER SECONDARY IDENTIFICATION - 2420E",
 		Mask:        rules.MASK_OPTIONAL,
 		RepeatCount: 20,
 		Elements: rules.ElementSetRule{
@@ -2142,7 +2143,7 @@ var L2420ERule = rules.SegmentSetRule{
 	},
 	4: rules.SegmentRule{
 		Name:        "PER",
-		Description: "ORDERING PROVIDER - 2420E",
+		Description: "ORDERING PROVIDER CONTACT INFORMATION - 2420E",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"IC"}},
@@ -2160,7 +2161,7 @@ var L2420ERule = rules.SegmentSetRule{
 var L2420FRule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "NM1",
-		Description: "REFERRING PROVIDER - 2420F",
+		Description: "REFERRING PROVIDER NAME - 2420F",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"DN", "P3"}},
@@ -2176,7 +2177,7 @@ var L2420FRule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "REF",
-		Description: "REFERRING PROVIDER - 2420F",
+		Description: "REFERRING PROVIDER SECONDARY IDENTIFICATION - 2420F",
 		Mask:        rules.MASK_OPTIONAL,
 		RepeatCount: 20,
 		Elements: rules.ElementSetRule{
@@ -2188,7 +2189,7 @@ var L2420FRule = rules.SegmentSetRule{
 var L2420GRule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "NM1",
-		Description: "AMBULANCE PICK UP - 2420G",
+		Description: "AMBULANCE PICK-UP LOCATION - 2420G",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"PW"}},
@@ -2204,7 +2205,7 @@ var L2420GRule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "N3",
-		Description: "AMBULANCE PICK UP - 2420G",
+		Description: "AMBULANCE PICK-UP LOCATION ADDRESS - 2420G",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -2212,7 +2213,7 @@ var L2420GRule = rules.SegmentSetRule{
 	},
 	2: rules.SegmentRule{
 		Name:        "N4",
-		Description: "AMBULANCE PICK UP - 2420G",
+		Description: "AMBULANCE PICK-UP LOCATION CITY, STATE, ZIP CODE - 2420G",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -2224,7 +2225,7 @@ var L2420GRule = rules.SegmentSetRule{
 var L2420HRule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "NM1",
-		Description: "AMBULANCE DROP OFF - 2420H",
+		Description: "AMBULANCE DROP-OFF LOCATION - 2420H",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"45"}},
@@ -2240,7 +2241,7 @@ var L2420HRule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "N3",
-		Description: "AMBULANCE DROP OFF - 2420H",
+		Description: "AMBULANCE DROP-OFF LOCATION ADDRESS - 2420H",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -2248,7 +2249,7 @@ var L2420HRule = rules.SegmentSetRule{
 	},
 	2: rules.SegmentRule{
 		Name:        "N4",
-		Description: "AMBULANCE DROP OFF - 2420H",
+		Description: "AMBULANCE DROP-OFF LOCATION CITY, STATE, ZIP CODE - 2420H",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -2260,7 +2261,7 @@ var L2420HRule = rules.SegmentSetRule{
 var L2430Rule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "SVD",
-		Description: "ADJUDICATION INFORMATION - 2430",
+		Description: "LINE ADJUDICATION INFORMATION - 2430",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_OPTIONAL},
@@ -2284,7 +2285,7 @@ var L2430Rule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "CAS",
-		Description: "ADJUDICATION INFORMATION - 2430",
+		Description: "LINE ADJUSTMENT - 2430",
 		RepeatCount: 5,
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
@@ -2293,7 +2294,7 @@ var L2430Rule = rules.SegmentSetRule{
 	},
 	2: rules.SegmentRule{
 		Name:        "DTP",
-		Description: "ADJUDICATION INFORMATION - 2430",
+		Description: "LINE CHECK OR REMITTANCE DATE - 2430",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"573"}},
@@ -2303,7 +2304,7 @@ var L2430Rule = rules.SegmentSetRule{
 	},
 	3: rules.SegmentRule{
 		Name:        "AMT",
-		Description: "ADJUDICATION INFORMATION - 2430",
+		Description: "REMAINING PATIENT LIABILITY - 2430",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_OPTIONAL, AcceptValues: []string{"EAF"}},
@@ -2318,7 +2319,7 @@ var L2430Rule = rules.SegmentSetRule{
 var L2440Rule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "LQ",
-		Description: "ADJUDICATION INFORMATION - 2440",
+		Description: "FORM IDENTIFICATION CODE - 2440",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"AS", "UT"}},
@@ -2339,7 +2340,7 @@ var L2000CRule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "PAT",
-		Description: "PATIENT HIERARCHICAL LEVEL - 2000C",
+		Description: "PATIENT INFORMATION - 2000C",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"01", "19", "20", "21", "39", "40", "53", "G8"}},
@@ -2358,7 +2359,7 @@ var L2000CRule = rules.SegmentSetRule{
 var L2010CARule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "NM1",
-		Description: "CLAIM INFORMATION - 2010CA",
+		Description: "PATIENT NAME - 2010CA",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"QC"}},
@@ -2373,7 +2374,7 @@ var L2010CARule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "N3",
-		Description: "CLAIM INFORMATION - 2010CA",
+		Description: "PATIENT ADDRESS - 2010CA",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -2381,7 +2382,7 @@ var L2010CARule = rules.SegmentSetRule{
 	},
 	2: rules.SegmentRule{
 		Name:        "N4",
-		Description: "CLAIM INFORMATION - 2010CA",
+		Description: "PATIENT CITY, STATE, ZIP CODE - 2010CA",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -2390,7 +2391,7 @@ var L2010CARule = rules.SegmentSetRule{
 	},
 	3: rules.SegmentRule{
 		Name:        "DMG",
-		Description: "CLAIM INFORMATION - 2010CA",
+		Description: "PATIENT DEMOGRAPHIC INFORMATION - 2010CA",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"D8"}},
@@ -2411,7 +2412,7 @@ var L2010CARule = rules.SegmentSetRule{
 	},
 	5: rules.SegmentRule{
 		Name:        "PER",
-		Description: "CLAIM INFORMATION - 2010CA",
+		Description: "PROPERTY AND CASUALTY PATIENT CONTACT INFORMATION - 2010CA",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"IC"}},
@@ -2577,7 +2578,7 @@ var TransactionSetRule = rules.TransactionRule{
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"837"}},
 			"02": {Mask: rules.MASK_REQUIRED},
-			"03": {AcceptValues: []string{"005010X222A1"}, Mask: rules.MASK_REQUIRED},
+			"03": {AcceptValues: []string{"005010X222A1", "005010X222A2"}, Mask: rules.MASK_REQUIRED},
 		},
 	},
 	Composite: rules.LoopRule{
@@ -2697,7 +2698,7 @@ var GroupRule = rules.GroupRule{
 			"05": {Mask: rules.MASK_REQUIRED},
 			"06": {Mask: rules.MASK_REQUIRED},
 			"07": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"X"}},
-			"08": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"005010X222A1"}},
+			"08": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"005010X222A1", "005010X222A2"}},
 		},
 	},
 	GE: rules.SegmentRule{
@@ -2713,7 +2714,7 @@ var GroupRule = rules.GroupRule{
 }
 
 var InterchangeRule = rules.InterchangeRule{
-	Name: "837P(005010X222A1)",
+	Name: "837P(005010X222A1 / X222A2)",
 	ISA: rules.SegmentRule{
 		Name:        "ISA",
 		Description: "INTERCHANGE CONTROL HEADER",

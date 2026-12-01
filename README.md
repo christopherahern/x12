@@ -153,7 +153,7 @@ Currently, we support following rules for :
 * [4010 837I](./rules/rule_4010_837I/rule.go) - ASC X12N 4010 837I (004010X096A1)
 * [5010 835](./rules/rule_5010_835/rule.go) - ASC X12N 5010 835 (005010X221A1)
 * [5010 837d](./rules/rule_5010_837d/rule.go) - ASC X12N 5010 837 (005010X224A2)
-* [5010 837p](./rules/rule_5010_837p/rule.go) - ASC X12N 5010 837 (005010X222A1)
+* [5010 837p](./rules/rule_5010_837p/rule.go) - ASC X12N 5010 837 (005010X222A1 / X222A2)
 * [STP 820](./rules/rule_stp_820/rule.go) - ASC X12F STP 820 (004010STP820)
 
 We can specify rule using some kinds of rule structs.
