@@ -1709,3 +1709,101 @@ func TestRule_ClaimDatesAndReferences(t *testing.T) {
 		})
 	}
 }
+
+// The line loops follow the reference: the segments it lists at one position come in any order.
+func TestRule_LineDatesAndAttachments(t *testing.T) {
+	_, body, _ := sampleParts(t)
+
+	afterService := func(add ...string) []string {
+		return after(t, body, "SV1*", 1, add...)
+	}
+	afterDate := func(add ...string) []string {
+		return after(t, body, "DTP*472", 1, add...)
+	}
+
+	otherDates := []string{
+		"DTP*471*D8*20070101", "DTP*607*D8*20070102", "DTP*463*D8*20070103", "DTP*461*D8*20070104", "DTP*304*D8*20070105",
+		"DTP*738*D8*20070106", "DTP*739*D8*20070107", "DTP*011*D8*20070108", "DTP*455*D8*20070109", "DTP*454*D8*20070110",
+	}
+
+	accepts := []struct {
+		name string
+		body []string
+		path string
+		n    int
+	}{
+		{name: "every date of a line in the order of the guide", body: afterDate(otherDates...), path: "2400/DTP", n: 21},
+		{
+			name: "initial treatment date before the prescription date",
+			body: afterDate("DTP*454*D8*20070110", "DTP*471*D8*20070101"),
+			path: "2400/DTP", n: 13,
+		},
+		{
+			name: "certificate of medical necessity before another attachment",
+			body: afterService("PWK*CT*AB", "PWK*OZ*BM"),
+			path: "2400/PWK", n: 2,
+		},
+		{
+			name: "ten attachments and a certificate of medical necessity",
+			body: afterService("PWK*OZ*BM", "PWK*OZ*BM", "PWK*OZ*BM", "PWK*OZ*BM", "PWK*OZ*BM",
+				"PWK*OZ*BM", "PWK*OZ*BM", "PWK*OZ*BM", "PWK*OZ*BM", "PWK*OZ*BM", "PWK*CT*AB"),
+			path: "2400/PWK", n: 11,
+		},
+		{
+			name: "two referring providers of a line (loop 2420F)",
+			// The rule keeps no name for this provider (NM103 to NM107 are marked as not used)
+			body: afterDate("NM1*DN*1******XX*1234567893", "NM1*P3*1******XX*1234567894"),
+			path: "2400/2420F/NM1", n: 2,
+		},
+		{
+			// The supporting documentation (FRM) of a form has no segment in this library
+			name: "two form identification codes of a line (loop 2440)",
+			body: afterDate("LQ*UT*01.02", "LQ*UT*04.04"),
+			path: "2400/2440/LQ", n: 2,
+		},
+	}
+	for _, tc := range accepts {
+		t.Run(tc.name, func(t *testing.T) {
+			raw := build(t, tc.body)
+
+			f, err := parse(raw)
+			require.NoError(t, err)
+			require.Equal(t, raw, f.String())
+
+			paths := transactionPaths(t, f)
+			require.Len(t, paths, len(tc.body))
+			require.Equal(t, tc.n, count(paths, "2000A/2000B/2300/"+tc.path))
+		})
+	}
+
+	rejects := []struct {
+		name string
+		body []string
+	}{
+		{name: "line without a service date", body: replace(t, body, "DTP*472", 1, "DTP*471*D8*20070101")},
+		{name: "prescription date before the service date", body: replace(t, body, "DTP*472", 1, "DTP*471*D8*20070101", "DTP*472*D8*20070118")},
+		{name: "two service dates", body: afterDate("DTP*472*D8*20070119")},
+		{name: "eleven other dates of a line", body: afterDate(append(append([]string{}, otherDates...), "DTP*471*D8*20070111")...)},
+		{
+			name: "twelve attachments of a line",
+			body: afterService("PWK*OZ*BM", "PWK*OZ*BM", "PWK*OZ*BM", "PWK*OZ*BM", "PWK*OZ*BM", "PWK*OZ*BM",
+				"PWK*OZ*BM", "PWK*OZ*BM", "PWK*OZ*BM", "PWK*OZ*BM", "PWK*CT*AB", "PWK*CT*AB"),
+		},
+		{name: "three referring providers of a line", body: afterDate("NM1*DN*1******XX*1234567893", "NM1*P3*1******XX*1234567894", "NM1*DN*1******XX*1234567895")},
+		{name: "adjustment in loop 2440, which the reference does not have", body: afterDate("LQ*UT*01.02", "CAS*CO*Y")},
+	}
+	for _, tc := range rejects {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := parse(build(t, tc.body))
+			require.Error(t, err)
+		})
+	}
+
+	// Loop 2410 follows the reference, but its first segment (LIN) has no segment in this library,
+	// so the loop is never matched: only the rule can be checked
+	require.Equal(t, "CTP", L2410Rule[1].Name)
+	require.Equal(t, "REQUIRED", L2410Rule[1].Mask)
+	require.Equal(t, "REF", L2410Rule[2].Name)
+	require.Equal(t, 1, L2410Rule[2].Repeat())
+	require.Len(t, L2440Rule, 1)
+}
