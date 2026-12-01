@@ -22,6 +22,7 @@ BUG FIXES
 - rules: the other-payer loops of the 5010 837P rule follow the guide: loop 2320 has up to five claim adjustments (`CAS`) and the remaining patient liability (`AMT*EAF`), and a service line has up to fifteen line adjudications (loop 2430), each with up to five adjustments
 - rules: the 5010 837P rule accepts the report type `IR` in `PWK01` of the claim (it was listed as `R`), four secondary identifiers of the rendering provider (loop 2310B), three payer and two billing provider secondary identifiers in loop 2010BB, and an ordering provider without an address (loop 2420E)
 - rules: the 5010 837P rule carries the conditions indicators (`CRC`) of loop 2300 (ambulance certification, patient condition for vision, homebound indicator and EPSDT referral) and of loop 2400 (ambulance certification, hospice employee indicator and DMERC condition indicator)
+- rules: the 5010 837P rule accepts the currency of the billing provider (`CUR*85*CAD` in loop 2000A): the entity code `85` was required of CUR02, the currency, in place of CUR01
 
 - rules: loop 2400 of the 5010 837P rule carries the segments which follow the dates (QTY, CN1, REF, AMT, NTE and HCP), so a service line with a line item control number (`REF*6R`) is accepted
 ## v0.1.1 (Released 2026-09-25)

@@ -81,8 +81,8 @@ var L2000ARule = rules.SegmentSetRule{
 		Description: "FOREIGN CURRENCY INFORMATION - 2000A",
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
-			"01": {Mask: rules.MASK_REQUIRED},
-			"02": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"85"}},
+			"01": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"85"}},
+			"02": {Mask: rules.MASK_REQUIRED},
 		},
 	},
 }

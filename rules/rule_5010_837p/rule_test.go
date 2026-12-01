@@ -1263,3 +1263,41 @@ func TestRule_LineConditions(t *testing.T) {
 	_, err = parse(build(t, after(t, body, "DTP*472*", 1, "CRC*70*Y*65")))
 	require.Error(t, err)
 }
+
+func TestRule_ForeignCurrency(t *testing.T) {
+	_, body, _ := sampleParts(t)
+
+	cases := []struct {
+		name string
+		add  []string
+	}{
+		{name: "currency of the billing provider", add: []string{"CUR*85*CAD"}},
+		{name: "specialty and currency of the billing provider", add: []string{"PRV*BI*PXC*207Q00000X", "CUR*85*EUR"}},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			changed := after(t, body, "HL*1**20*1", 1, tc.add...)
+			raw := build(t, changed)
+
+			f, err := parse(raw)
+			require.NoError(t, err)
+			require.Equal(t, raw, f.String())
+
+			paths := transactionPaths(t, f)
+			require.Len(t, paths, len(changed))
+			require.Equal(t, 1, count(paths, "2000A/CUR"))
+			require.Equal(t, 1, count(paths, "2000A/2010AA/NM1"))
+			require.Equal(t, 8, count(paths, "2000A/2000B/2300/CLM"))
+		})
+	}
+
+	for _, add := range [][]string{
+		{"CUR*BY*CAD"},                          // the currency is the billing provider's
+		{"CUR*85*CAD", "PRV*BI*PXC*207Q00000X"}, // the specialty comes first
+		{"CUR*85*CAD", "CUR*85*EUR"},            // two currencies
+	} {
+		_, err := parse(build(t, after(t, body, "HL*1**20*1", 1, add...)))
+		require.Error(t, err, add)
+	}
+}
