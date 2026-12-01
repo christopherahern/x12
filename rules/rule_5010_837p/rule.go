@@ -1553,6 +1553,7 @@ var L2330CRule = rules.SegmentSetRule{
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"DN", "P3"}},
 			"02": {AcceptValues: []string{"1"}},
+			"03": {Mask: rules.MASK_NOTUSED},
 			"04": {Mask: rules.MASK_NOTUSED},
 			"05": {Mask: rules.MASK_NOTUSED},
 			"06": {Mask: rules.MASK_NOTUSED},
@@ -1580,6 +1581,7 @@ var L2330DRule = rules.SegmentSetRule{
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"82"}},
 			"02": {AcceptValues: []string{"1", "2"}},
+			"03": {Mask: rules.MASK_NOTUSED},
 			"04": {Mask: rules.MASK_NOTUSED},
 			"05": {Mask: rules.MASK_NOTUSED},
 			"06": {Mask: rules.MASK_NOTUSED},
@@ -1607,6 +1609,7 @@ var L2330ERule = rules.SegmentSetRule{
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"77"}},
 			"02": {AcceptValues: []string{"2"}},
+			"03": {Mask: rules.MASK_NOTUSED},
 			"04": {Mask: rules.MASK_NOTUSED},
 			"05": {Mask: rules.MASK_NOTUSED},
 			"06": {Mask: rules.MASK_NOTUSED},
@@ -1634,6 +1637,7 @@ var L2330FRule = rules.SegmentSetRule{
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"DQ"}},
 			"02": {AcceptValues: []string{"1"}},
+			"03": {Mask: rules.MASK_NOTUSED},
 			"04": {Mask: rules.MASK_NOTUSED},
 			"05": {Mask: rules.MASK_NOTUSED},
 			"06": {Mask: rules.MASK_NOTUSED},
@@ -1661,6 +1665,7 @@ var L2330GRule = rules.SegmentSetRule{
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"85"}},
 			"02": {AcceptValues: []string{"1", "2"}},
+			"03": {Mask: rules.MASK_NOTUSED},
 			"04": {Mask: rules.MASK_NOTUSED},
 			"05": {Mask: rules.MASK_NOTUSED},
 			"06": {Mask: rules.MASK_NOTUSED},
