@@ -1317,6 +1317,7 @@ var L2320Rule = rules.SegmentSetRule{
 	1: rules.SegmentRule{
 		Name:        "CAS",
 		Description: "OTHER SUBSCRIBER INFORMATION - 2320",
+		RepeatCount: 5,
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"CO", "CR", "OA", "PI", "PR"}},
@@ -1325,24 +1326,15 @@ var L2320Rule = rules.SegmentSetRule{
 	2: rules.SegmentRule{
 		Name:        "AMT",
 		Description: "OTHER SUBSCRIBER INFORMATION - 2320",
+		RepeatCount: 3,
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
-			"01": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"D"}},
-			"02": {Mask: rules.MASK_REQUIRED},
-			"03": {Mask: rules.MASK_OPTIONAL},
-		},
-	},
-	3: rules.SegmentRule{
-		Name:        "AMT",
-		Description: "OTHER SUBSCRIBER INFORMATION - 2320",
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"A8"}},
+			"01": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"D", "A8", "EAF"}},
 			"02": {Mask: rules.MASK_REQUIRED},
 			"03": {Mask: rules.MASK_NOTUSED},
 		},
 	},
-	4: rules.SegmentRule{
+	3: rules.SegmentRule{
 		Name:        "OI",
 		Description: "OTHER SUBSCRIBER INFORMATION - 2320",
 		Mask:        rules.MASK_OPTIONAL,
@@ -1355,7 +1347,7 @@ var L2320Rule = rules.SegmentSetRule{
 			"06": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"I", "Y"}},
 		},
 	},
-	5: rules.SegmentRule{
+	4: rules.SegmentRule{
 		Name:        "MOA",
 		Description: "OTHER SUBSCRIBER INFORMATION - 2320",
 		Mask:        rules.MASK_OPTIONAL,
@@ -2275,6 +2267,7 @@ var L2430Rule = rules.SegmentSetRule{
 	1: rules.SegmentRule{
 		Name:        "CAS",
 		Description: "ADJUDICATION INFORMATION - 2430",
+		RepeatCount: 5,
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"CO", "CR", "OA", "PI", "PR"}},
@@ -2552,9 +2545,10 @@ var L2300Composite = rules.LoopSetRule{
 				Name:     "2420H",
 			},
 			9: {
-				Segments: L2430Rule,
-				Mask:     rules.MASK_OPTIONAL,
-				Name:     "2430",
+				Segments:    L2430Rule,
+				Mask:        rules.MASK_OPTIONAL,
+				RepeatCount: 15,
+				Name:        "2430",
 			},
 			10: {
 				Segments: L2440Rule,

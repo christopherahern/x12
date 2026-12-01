@@ -19,6 +19,7 @@ BUG FIXES
 - segments: write an SV2 segment without a procedure code as `SV2*0120**100*UN*1`, not with `<nil>`, and validate SV201 and SV202 with their own rules
 - segments: an HI segment has up to twelve codes
 - rules: the 5010 837P rule accepts a patient who is not the subscriber (loop 2000C): a subscriber needs no claim of their own, loop 2000C repeats, the patient contact (`PER`) of loop 2010CA is optional, and the first name, middle name and suffix of the patient are kept
+- rules: the other-payer loops of the 5010 837P rule follow the guide: loop 2320 has up to five claim adjustments (`CAS`) and the remaining patient liability (`AMT*EAF`), and a service line has up to fifteen line adjudications (loop 2430), each with up to five adjustments
 
 - rules: loop 2400 of the 5010 837P rule carries the segments which follow the dates (QTY, CN1, REF, AMT, NTE and HCP), so a service line with a line item control number (`REF*6R`) is accepted
 ## v0.1.1 (Released 2026-09-25)
