@@ -615,6 +615,8 @@ var L2300Rule = rules.SegmentSetRule{
 			"12": {Mask: rules.MASK_NOTUSED, AcceptValues: []string{"Y", "N"}},
 		},
 	},
+	// The reference lists the four CRC segments at one position. They keep an entry each, in the order
+	// of the reference, because their codes differ by kind: another order is not accepted.
 	10: rules.SegmentRule{
 		Name:        "CRC",
 		Description: "AMBULANCE CERTIFICATION - 2300",
@@ -1687,14 +1689,17 @@ var L2400Rule = rules.SegmentSetRule{
 			"07": {Mask: rules.MASK_NOTUSED},
 		},
 	},
+	// One entry for the two PWK segments the reference lists at this position, in any order:
+	//   Line Supplemental Information (PWK02 AA, BM, EL, FT): optional, max 10
+	//   Durable Medical Equipment Certificate of Medical Necessity Indicator (PWK01 CT; PWK02 AB, AD, AF, AG, NS): optional, max 1
 	3: rules.SegmentRule{
 		Name:        "PWK",
-		Description: "CLAIM SUPPLEMENTAL INFORMATION - 2400",
-		RepeatCount: 10,
+		Description: "LINE SUPPLEMENTAL INFORMATION / DURABLE MEDICAL EQUIPMENT CERTIFICATE OF MEDICAL NECESSITY INDICATOR - 2400",
+		RepeatCount: 11,
 		Mask:        rules.MASK_OPTIONAL,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"03", "04", "05", "06", "07", "08", "09", "10", "11", "13", "15", "21", "A3", "A4", "AM", "AS", "B2", "B3", "B4", "BR", "BS", "BT", "CB", "CK", "CT", "D2", "DA", "DB", "DG", "DJ", "DS", "EB", "HC", "HR", "I5", "IR", "LA", "M1", "MT", "NN", "OB", "OC", "OD", "OE", "OX", "OZ", "P4", "P5", "PE", "PN", "PO", "PQ", "PY", "PZ", "RB", "RR", "RT", "RX", "SG", "V5", "XP"}},
-			"02": {AcceptValues: []string{"AA", "BM", "EL", "FT"}},
+			"02": {AcceptValues: []string{"AA", "BM", "EL", "FT", "AB", "AD", "AF", "AG", "NS"}},
 			"03": {Mask: rules.MASK_NOTUSED},
 			"04": {Mask: rules.MASK_NOTUSED},
 			"05": {Mask: rules.MASK_OPTIONAL},
@@ -1702,20 +1707,6 @@ var L2400Rule = rules.SegmentSetRule{
 		},
 	},
 	4: rules.SegmentRule{
-		Name:        "PWK",
-		Description: "CLAIM SUPPLEMENTAL INFORMATION - 2400",
-		RepeatCount: 10,
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"CT"}},
-			"02": {AcceptValues: []string{"AB", "AD", "AF", "AG", "NS"}},
-			"03": {Mask: rules.MASK_NOTUSED},
-			"04": {Mask: rules.MASK_NOTUSED},
-			"05": {Mask: rules.MASK_OPTIONAL},
-			"06": {Mask: rules.MASK_OPTIONAL},
-		},
-	},
-	5: rules.SegmentRule{
 		Name:        "CR1",
 		Description: "CLAIM SUPPLEMENTAL INFORMATION - 2400",
 		Mask:        rules.MASK_OPTIONAL,
@@ -1732,7 +1723,7 @@ var L2400Rule = rules.SegmentSetRule{
 			"10": {Mask: rules.MASK_OPTIONAL},
 		},
 	},
-	6: rules.SegmentRule{
+	5: rules.SegmentRule{
 		Name:        "CR3",
 		Description: "CLAIM SUPPLEMENTAL INFORMATION - 2400",
 		Mask:        rules.MASK_OPTIONAL,
@@ -1744,7 +1735,9 @@ var L2400Rule = rules.SegmentSetRule{
 			"05": {Mask: rules.MASK_OPTIONAL},
 		},
 	},
-	7: rules.SegmentRule{
+	// The reference lists the three CRC segments at one position. They keep an entry each, in the order
+	// of the reference, because their codes differ by kind: another order is not accepted.
+	6: rules.SegmentRule{
 		Name:        "CRC",
 		Description: "AMBULANCE CERTIFICATION - 2400",
 		RepeatCount: 3,
@@ -1759,7 +1752,7 @@ var L2400Rule = rules.SegmentSetRule{
 			"07": {Mask: rules.MASK_OPTIONAL, AcceptValues: []string{"01", "04", "05", "06", "07", "08", "09", "12"}},
 		},
 	},
-	8: rules.SegmentRule{
+	7: rules.SegmentRule{
 		Name:        "CRC",
 		Description: "HOSPICE EMPLOYEE INDICATOR - 2400",
 		Mask:        rules.MASK_OPTIONAL,
@@ -1773,7 +1766,7 @@ var L2400Rule = rules.SegmentSetRule{
 			"07": {Mask: rules.MASK_NOTUSED},
 		},
 	},
-	9: rules.SegmentRule{
+	8: rules.SegmentRule{
 		Name:        "CRC",
 		Description: "CONDITION INDICATOR/DURABLE MEDICAL EQUIPMENT - 2400",
 		Mask:        rules.MASK_OPTIONAL,
@@ -1787,98 +1780,42 @@ var L2400Rule = rules.SegmentSetRule{
 			"07": {Mask: rules.MASK_NOTUSED},
 		},
 	},
-	10: rules.SegmentRule{
+	// The reference lists ten DTP segments at this position. The service date is mandatory, so it keeps
+	// its own entry and comes first; the other nine share one entry and come in any order.
+	9: rules.SegmentRule{
 		Name:        "DTP",
-		Description: "CLAIM SUPPLEMENTAL INFORMATION - 2400",
+		Description: "DATE - SERVICE DATE - 2400",
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"472"}},
 			"02": {AcceptValues: []string{"D8", "RD8"}},
 		},
 	},
+	// One entry for nine DTP segments (all optional; 8 with max 1 and one with max 2, so 10 in all):
+	//   Date - Prescription Date (DTP01 471): max 1
+	//   DATE - Certification Revision/Recertification Date (DTP01 607): max 1
+	//   Date - Begin Therapy Date (DTP01 463): max 1
+	//   Date - Last Certification Date (DTP01 461): max 1
+	//   Date - Last Seen Date (DTP01 304): max 1
+	//   Date - Test Date (DTP01 738, 739): max 2
+	//   Date - Shipped Date (DTP01 011): max 1
+	//   Date - Last X-ray Date (DTP01 455): max 1
+	//   Date - Initial Treatment Date (DTP01 454): max 1
+	10: rules.SegmentRule{
+		Name:        "DTP",
+		Description: "LINE DATES - 2400",
+		RepeatCount: 10,
+		Mask:        rules.MASK_OPTIONAL,
+		Elements: rules.ElementSetRule{
+			"01": {AcceptValues: []string{"471", "607", "463", "461", "304", "738", "739", "011", "455", "454"}},
+			"02": {AcceptValues: []string{"D8"}},
+		},
+	},
+	// One entry for the two QTY segments the reference lists at this position, in any order:
+	//   Ambulance Patient Count (QTY01 PT): optional, max 1
+	//   Obstetric Anesthesia Additional Units (QTY01 FL): optional, max 1
+	// The reference has MEA (Test Result, optional, max 5) after QTY: this library has no MEA segment.
 	11: rules.SegmentRule{
-		Name:        "DTP",
-		Description: "CLAIM SUPPLEMENTAL INFORMATION - 2400",
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"471"}},
-			"02": {AcceptValues: []string{"D8"}},
-		},
-	},
-	12: rules.SegmentRule{
-		Name:        "DTP",
-		Description: "CLAIM SUPPLEMENTAL INFORMATION - 2400",
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"607"}},
-			"02": {AcceptValues: []string{"D8"}},
-		},
-	},
-	13: rules.SegmentRule{
-		Name:        "DTP",
-		Description: "CLAIM SUPPLEMENTAL INFORMATION - 2400",
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"463"}},
-			"02": {AcceptValues: []string{"D8"}},
-		},
-	},
-	14: rules.SegmentRule{
-		Name:        "DTP",
-		Description: "CLAIM SUPPLEMENTAL INFORMATION - 2400",
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"461"}},
-			"02": {AcceptValues: []string{"D8"}},
-		},
-	},
-	15: rules.SegmentRule{
-		Name:        "DTP",
-		Description: "CLAIM SUPPLEMENTAL INFORMATION - 2400",
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"304"}},
-			"02": {AcceptValues: []string{"D8"}},
-		},
-	},
-	16: rules.SegmentRule{
-		Name:        "DTP",
-		Description: "CLAIM SUPPLEMENTAL INFORMATION - 2400",
-		Mask:        rules.MASK_OPTIONAL,
-		RepeatCount: 2,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"738", "739"}},
-			"02": {AcceptValues: []string{"D8"}},
-		},
-	},
-	17: rules.SegmentRule{
-		Name:        "DTP",
-		Description: "CLAIM SUPPLEMENTAL INFORMATION - 2400",
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"011"}},
-			"02": {AcceptValues: []string{"D8"}},
-		},
-	},
-	18: rules.SegmentRule{
-		Name:        "DTP",
-		Description: "CLAIM SUPPLEMENTAL INFORMATION - 2400",
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"455"}},
-			"02": {AcceptValues: []string{"D8"}},
-		},
-	},
-	19: rules.SegmentRule{
-		Name:        "DTP",
-		Description: "CLAIM SUPPLEMENTAL INFORMATION - 2400",
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"01": {AcceptValues: []string{"454"}},
-			"02": {AcceptValues: []string{"D8"}},
-		},
-	},
-	20: rules.SegmentRule{
 		Name:        "QTY",
 		Description: "AMBULANCE PATIENT COUNT, OBSTETRIC ANESTHESIA ADDITIONAL UNITS - 2400",
 		RepeatCount: 2,
@@ -1890,7 +1827,7 @@ var L2400Rule = rules.SegmentSetRule{
 			"04": {Mask: rules.MASK_NOTUSED},
 		},
 	},
-	21: rules.SegmentRule{
+	12: rules.SegmentRule{
 		Name:        "CN1",
 		Description: "CONTRACT INFORMATION - 2400",
 		Mask:        rules.MASK_OPTIONAL,
@@ -1903,7 +1840,18 @@ var L2400Rule = rules.SegmentSetRule{
 			"06": {Mask: rules.MASK_OPTIONAL},
 		},
 	},
-	22: rules.SegmentRule{
+	// One entry for the nine REF segments the reference lists at this position, in any order
+	// (all optional; 7 with max 1 and two with max 5, so 17 in all):
+	//   Repriced Line Item Reference Number (REF01 9B): max 1
+	//   Adjusted Repriced Line Item Reference Number (REF01 9D): max 1
+	//   Prior Authorization (REF01 G1): max 5
+	//   Line Item Control Number (REF01 6R): max 1
+	//   Mammography Certification Number (REF01 EW): max 1
+	//   Clinical Laboratory Improvement Amendment (CLIA) Number (REF01 X4): max 1
+	//   Referring Clinical Laboratory Improvement Amendment (CLIA) Facility Identification (REF01 F4): max 1
+	//   Immunization Batch Number (REF01 BT): max 1
+	//   Referral Number (REF01 9F): max 5
+	13: rules.SegmentRule{
 		Name:        "REF",
 		Description: "LINE ITEM REFERENCE IDENTIFICATION - 2400",
 		RepeatCount: 17,
@@ -1914,7 +1862,11 @@ var L2400Rule = rules.SegmentSetRule{
 			"03": {Mask: rules.MASK_NOTUSED},
 		},
 	},
-	23: rules.SegmentRule{
+	// One entry for the two AMT segments the reference lists at this position, in any order:
+	//   Sales Tax Amount (AMT01 T): optional, max 1
+	//   Postage Claimed Amount (AMT01 F4): optional, max 1
+	// The reference has K3 (File Information, optional, max 10) after AMT: this library has no K3 segment.
+	14: rules.SegmentRule{
 		Name:        "AMT",
 		Description: "SALES TAX AMOUNT, POSTAGE CLAIMED AMOUNT - 2400",
 		RepeatCount: 2,
@@ -1925,7 +1877,11 @@ var L2400Rule = rules.SegmentSetRule{
 			"03": {Mask: rules.MASK_NOTUSED},
 		},
 	},
-	24: rules.SegmentRule{
+	// One entry for the two NTE segments the reference lists at this position, in any order:
+	//   Line Note (NTE01 ADD, DCP): optional, max 1
+	//   Third Party Organization Notes (NTE01 TPO): optional, max 1
+	// The reference has PS1 (Purchased Service Information, optional, max 1) after NTE: this library has no PS1 segment.
+	15: rules.SegmentRule{
 		Name:        "NTE",
 		Description: "LINE NOTE, THIRD PARTY ORGANIZATION NOTES - 2400",
 		RepeatCount: 2,
@@ -1935,7 +1891,7 @@ var L2400Rule = rules.SegmentSetRule{
 			"02": {Mask: rules.MASK_REQUIRED},
 		},
 	},
-	25: rules.SegmentRule{
+	16: rules.SegmentRule{
 		Name:        "HCP",
 		Description: "LINE PRICING/REPRICING INFORMATION - 2400",
 		Mask:        rules.MASK_OPTIONAL,
@@ -1959,6 +1915,7 @@ var L2400Rule = rules.SegmentSetRule{
 	},
 }
 
+// This library has no LIN segment, so loop 2410 is never matched: a line with a drug identification is rejected.
 var L2410Rule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "LIN",
@@ -1972,8 +1929,8 @@ var L2410Rule = rules.SegmentSetRule{
 	},
 	1: rules.SegmentRule{
 		Name:        "CTP",
-		Description: "DRUG INFORMATION - 2410",
-		Mask:        rules.MASK_OPTIONAL,
+		Description: "DRUG QUANTITY - 2410",
+		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_OPTIONAL},
 			"02": {Mask: rules.MASK_OPTIONAL},
@@ -1993,9 +1950,8 @@ var L2410Rule = rules.SegmentSetRule{
 	},
 	2: rules.SegmentRule{
 		Name:        "REF",
-		Description: "DRUG INFORMATION - 2410",
+		Description: "PRESCRIPTION OR COMPOUND DRUG ASSOCIATION NUMBER - 2410",
 		Mask:        rules.MASK_OPTIONAL,
-		RepeatCount: 20,
 		Elements: rules.ElementSetRule{
 			"01": {Mask: rules.MASK_REQUIRED, AcceptValues: []string{"VV", "XZ"}},
 			"02": {Mask: rules.MASK_REQUIRED},
@@ -2357,6 +2313,8 @@ var L2430Rule = rules.SegmentSetRule{
 	},
 }
 
+// The reference has FRM (Supporting Documentation, mandatory, max 99) after LQ: this library has no FRM segment,
+// so a form with its documentation is rejected.
 var L2440Rule = rules.SegmentSetRule{
 	0: rules.SegmentRule{
 		Name:        "LQ",
@@ -2364,14 +2322,6 @@ var L2440Rule = rules.SegmentSetRule{
 		Mask:        rules.MASK_REQUIRED,
 		Elements: rules.ElementSetRule{
 			"01": {AcceptValues: []string{"AS", "UT"}},
-		},
-	},
-	1: rules.SegmentRule{
-		Name:        "CAS",
-		Description: "ADJUDICATION INFORMATION - 2440",
-		Mask:        rules.MASK_OPTIONAL,
-		Elements: rules.ElementSetRule{
-			"02": {AcceptValues: []string{"N", "W", "Y"}},
 		},
 	},
 }
@@ -2588,9 +2538,10 @@ var L2300Composite = rules.LoopSetRule{
 				Name:     "2420E",
 			},
 			6: {
-				Segments: L2420FRule,
-				Mask:     rules.MASK_OPTIONAL,
-				Name:     "2420F",
+				Segments:    L2420FRule,
+				Mask:        rules.MASK_OPTIONAL,
+				RepeatCount: 2,
+				Name:        "2420F",
 			},
 			7: {
 				Segments: L2420GRule,
@@ -2609,9 +2560,10 @@ var L2300Composite = rules.LoopSetRule{
 				Name:        "2430",
 			},
 			10: {
-				Segments: L2440Rule,
-				Mask:     rules.MASK_OPTIONAL,
-				Name:     "2440",
+				Segments:    L2440Rule,
+				Mask:        rules.MASK_OPTIONAL,
+				RepeatCount: rules.GREATER_THAN_ONE,
+				Name:        "2440",
 			},
 		},
 	},
