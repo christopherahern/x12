@@ -18,6 +18,7 @@ BUG FIXES
 - segments: SVC06 keeps the whole submitted procedure, like SVC01; it was read with the five-part dental composite, which dropped the fourth modifier and the description (`SVC.Field6` is now a `*ServiceProcedure`)
 - segments: write an SV2 segment without a procedure code as `SV2*0120**100*UN*1`, not with `<nil>`, and validate SV201 and SV202 with their own rules
 - segments: an HI segment has up to twelve codes
+- rules: loop 2400 of the 5010 837P rule carries the segments which follow the dates (QTY, CN1, REF, AMT, NTE and HCP), so a service line with a line item control number (`REF*6R`) is accepted
 - rules: the 5010 837P rule accepts a patient who is not the subscriber (loop 2000C): a subscriber needs no claim of their own, loop 2000C repeats, the patient contact (`PER`) of loop 2010CA is optional, and the first name, middle name and suffix of the patient are kept
 - rules: the other-payer loops of the 5010 837P rule follow the guide: loop 2320 has up to five claim adjustments (`CAS`) and the remaining patient liability (`AMT*EAF`), and a service line has up to fifteen line adjudications (loop 2430), each with up to five adjustments
 - rules: the 5010 837P rule accepts the report type `IR` in `PWK01` of the claim (it was listed as `R`), four secondary identifiers of the rendering provider (loop 2310B), three payer and two billing provider secondary identifiers in loop 2010BB, and an ordering provider without an address (loop 2420E)
@@ -28,8 +29,8 @@ BUG FIXES
 - rules: the subscriber, payer and patient loops of the 5010 837P rule follow the Stedi reference for the guide (https://www.stedi.com/edi/hipaa/transaction-set/837-Q1): the contact of a subscriber (loop 2010BA) is a `PER` (it was declared as a `REF`), a pay-to plan (loop 2010AC) needs a `REF`, and the `REF` segments which the guide lists at one position are accepted in any order in loops 2010AC, 2010BA, 2010BB (up to five: three of the payer and two of the billing provider) and 2010CA
 - rules: the claim loops of the 5010 837P rule follow the Stedi reference for the guide: the sixteen dates (`DTP`, up to 17) and the fourteen references (`REF`) of a claim are accepted in any order, with the two assumed and relinquished care dates; a referring provider has up to three secondary identifications (loop 2310A); another subscriber needs `OI` (loop 2320); the references of another payer are accepted in any order (loop 2330B); and the billing provider of another payer has up to two secondary identifications, not three (loop 2330G)
 - rules: the line loops of the 5010 837P rule follow the Stedi reference for the guide: the dates of a line after the service date (`DTP`, up to ten) and its attachments (`PWK`, up to eleven) are accepted in any order; a line has up to two referring providers (loop 2420F) and any number of form identification codes (loop 2440, which had a `CAS` the guide does not have); in loop 2410 `CTP` is required and `REF` is used once
+- rules: the 5010 837P rule accepts both identifiers of the guide, `005010X222A1` and `005010X222A2` (the label of the Stedi reference), in GS08 and ST03, and `describe_file` detects the rule from either; the descriptions of its segments are the names of the guide
 
-- rules: loop 2400 of the 5010 837P rule carries the segments which follow the dates (QTY, CN1, REF, AMT, NTE and HCP), so a service line with a line item control number (`REF*6R`) is accepted
 ## v0.1.1 (Released 2026-09-25)
 
 ADDITIONS
