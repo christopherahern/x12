@@ -1409,3 +1409,64 @@ func TestRule_OtherPayerProviders(t *testing.T) {
 		require.Error(t, err, providers)
 	}
 }
+
+// The first segment of a loop is mandatory in the guide: a loop without it is not a loop.
+func TestRule_LeadSegments(t *testing.T) {
+	_, body, _ := sampleParts(t)
+
+	// The sample is valid before it is changed
+	_, err := parse(build(t, body))
+	require.NoError(t, err)
+
+	cases := []struct {
+		name string
+		body []string
+	}{
+		{
+			name: "claim without CLM",
+			body: replace(t, body, "CLM*", 1),
+		},
+		{
+			name: "pay-to address without a name (loop 2010AB)",
+			body: replace(t, body, "NM1*87*", 1),
+		},
+		{
+			name: "address of a provider without a name (loop 2310C)",
+			body: replace(t, body, "NM1*77*", 1),
+		},
+		{
+			name: "identification of a provider without a name (loop 2310B)",
+			body: replace(t, body, "NM1*82*", 1),
+		},
+		{
+			name: "identification of a line provider without a name (loop 2420)",
+			body: after(t, body, "DTP*472", 1, "REF*0B*SYN12345"),
+		},
+		{
+			name: "address of a line provider without a name (loop 2420)",
+			body: after(t, body, "DTP*472", 1, "N3*1 SAMPLE ROAD", "N4*SAMPLETOWN*NY*11111"),
+		},
+		{
+			name: "line adjudication date without SVD (loop 2430)",
+			body: after(t, body, "DTP*472", 1, "DTP*573*D8*20070120"),
+		},
+		{
+			name: "adjustment of a form without LQ (loop 2440)",
+			body: after(t, body, "DTP*472", 1, "CAS*CO*45*10.00"),
+		},
+		{
+			name: "other subscriber without SBR (loop 2320)",
+			body: after(t, body, "N4*SOMEWHERE", 1,
+				"OI***Y***Y",
+				"NM1*IL*1*SMITH*JANE****MI*606XXXX",
+				"NM1*PR*2*OTHER PLAN*****PI*YY123B"),
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := parse(build(t, tc.body))
+			require.Error(t, err)
+		})
+	}
+}

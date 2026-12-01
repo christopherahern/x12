@@ -24,6 +24,7 @@ BUG FIXES
 - rules: the 5010 837P rule carries the conditions indicators (`CRC`) of loop 2300 (ambulance certification, patient condition for vision, homebound indicator and EPSDT referral) and of loop 2400 (ambulance certification, hospice employee indicator and DMERC condition indicator)
 - rules: the 5010 837P rule accepts the currency of the billing provider (`CUR*85*CAD` in loop 2000A): the entity code `85` was required of CUR02, the currency, in place of CUR01
 - rules: the 5010 837P rule accepts the providers of another payer (loops 2330C to 2330G), whose `NM1` has an entity code and a type only (`NM1*82*1`): a name was required
+- rules: the 5010 837P rule requires the first segment of each optional loop, as the guide does (`NM1` of loops 2010AB, 2010AC, 2310A to 2310F, 2330C to 2330G and 2420B to 2420H, `HL` of 2000C, `CLM` of 2300, `SBR` of 2320, `LIN` of 2410, `SVD` of 2430 and `LQ` of 2440). A loop without it was accepted, such as an address with no provider name before it
 
 - rules: loop 2400 of the 5010 837P rule carries the segments which follow the dates (QTY, CN1, REF, AMT, NTE and HCP), so a service line with a line item control number (`REF*6R`) is accepted
 ## v0.1.1 (Released 2026-09-25)
