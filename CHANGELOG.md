@@ -18,8 +18,9 @@ BUG FIXES
 - segments: SVC06 keeps the whole submitted procedure, like SVC01; it was read with the five-part dental composite, which dropped the fourth modifier and the description (`SVC.Field6` is now a `*ServiceProcedure`)
 - segments: write an SV2 segment without a procedure code as `SV2*0120**100*UN*1`, not with `<nil>`, and validate SV201 and SV202 with their own rules
 - segments: an HI segment has up to twelve codes
-
 - rules: the 5010 835 rule follows the Stedi reference for the guide (https://www.stedi.com/edi/hipaa/transaction-set/835-W1): a transaction set has any number of provider adjustments (`PLB`; a second one failed the file), loop 2100 has the other subscriber (`NM1*GB`), loop 1000A has up to four additional payer identifications and needs the address and city of the payer, and a transaction set has one production date (`DTM*405`), a loop 2000 one `TS3` and a claim one corrected priority payer. Segments which the guide lists at one position are accepted in any order: the two `REF` of the header, the `PER` of loop 1000A, the `NM1` of loop 2100 after the patient, and the `REF` and `DTM` of loops 2100 and 2110. Descriptions use the names of the guide
+- rules: the 5010 835 rule requires the first segment of loops 2000 (`LX`) and 2110 (`SVC`), as the guide does. Service segments without an `SVC` were read as a service of their own, so a claim without `LX`, a service without `SVC` and more than 99 `CAS` or `LQ` on one service were accepted
+
 ## v0.1.1 (Released 2026-09-25)
 
 ADDITIONS
