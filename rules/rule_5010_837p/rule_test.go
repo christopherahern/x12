@@ -1301,3 +1301,111 @@ func TestRule_ForeignCurrency(t *testing.T) {
 		require.Error(t, err, add)
 	}
 }
+
+func TestRule_OtherPayerProviders(t *testing.T) {
+	_, body, _ := sampleParts(t)
+
+	// Loops 2330C to 2330G follow the other payer. Their NM1 has an entity code and a type only.
+	claimWith := func(providers ...string) []string {
+		return after(t, after(t, body, "N4*SOMEWHERE*", 1, otherPayer("PAYER2")...),
+			"NM1*PR*2*OTHER PAYER*", 1, providers...)
+	}
+
+	cases := []struct {
+		name      string
+		providers []string
+		expected  map[string]int
+	}{
+		{
+			name:      "referring provider",
+			providers: []string{"NM1*DN*1", "REF*G2*COMMERCIAL1"},
+			expected:  map[string]int{"2330C/NM1": 1, "2330C/REF": 1},
+		},
+		{
+			name:      "referring provider and primary care provider",
+			providers: []string{"NM1*DN*1", "REF*G2*COMMERCIAL1", "NM1*P3*1", "REF*1G*UPIN1"},
+			expected:  map[string]int{"2330C/NM1": 2, "2330C/REF": 2},
+		},
+		{
+			name:      "rendering provider",
+			providers: []string{"NM1*82*1", "REF*G2*COMMERCIAL1"},
+			expected:  map[string]int{"2330D/NM1": 1, "2330D/REF": 1},
+		},
+		{
+			name:      "rendering provider which is an organization, with three identifiers",
+			providers: []string{"NM1*82*2", "REF*0B*LICENSE1", "REF*G2*COMMERCIAL1", "REF*LU*LOCATION1"},
+			expected:  map[string]int{"2330D/NM1": 1, "2330D/REF": 3},
+		},
+		{
+			name:      "service facility location",
+			providers: []string{"NM1*77*2", "REF*LU*LOCATION1"},
+			expected:  map[string]int{"2330E/NM1": 1, "2330E/REF": 1},
+		},
+		{
+			name:      "supervising provider",
+			providers: []string{"NM1*DQ*1", "REF*0B*LICENSE1"},
+			expected:  map[string]int{"2330F/NM1": 1, "2330F/REF": 1},
+		},
+		{
+			name:      "billing provider",
+			providers: []string{"NM1*85*2", "REF*G2*COMMERCIAL1"},
+			expected:  map[string]int{"2330G/NM1": 1, "2330G/REF": 1},
+		},
+		{
+			name: "every provider of the other payer",
+			providers: []string{
+				"NM1*DN*1", "REF*G2*COMMERCIAL1",
+				"NM1*82*1", "REF*G2*COMMERCIAL2",
+				"NM1*77*2", "REF*G2*COMMERCIAL3",
+				"NM1*DQ*1", "REF*G2*COMMERCIAL4",
+				"NM1*85*2", "REF*G2*COMMERCIAL5",
+			},
+			expected: map[string]int{
+				"2330A/NM1": 1, "2330B/NM1": 1,
+				"2330C/NM1": 1, "2330D/NM1": 1, "2330E/NM1": 1, "2330F/NM1": 1, "2330G/NM1": 1,
+				"2330C/REF": 1, "2330D/REF": 1, "2330E/REF": 1, "2330F/REF": 1, "2330G/REF": 1,
+			},
+		},
+		{
+			name: "rendering provider after the date and the identifier of the other payer",
+			providers: []string{
+				"DTP*573*D8*20070120", "REF*2U*PAYER2",
+				"NM1*82*1", "REF*G2*COMMERCIAL1",
+			},
+			expected: map[string]int{"2330B/DTP": 1, "2330B/REF": 1, "2330D/NM1": 1, "2330D/REF": 1},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			changed := claimWith(tc.providers...)
+			raw := build(t, changed)
+
+			f, err := parse(raw)
+			require.NoError(t, err)
+			require.Equal(t, raw, f.String())
+
+			paths := transactionPaths(t, f)
+			require.Len(t, paths, len(changed))
+			for path, n := range tc.expected {
+				require.Equal(t, n, count(paths, "2000A/2000B/2300/2320/"+path), path)
+			}
+			// The lines follow the other payer
+			require.Equal(t, 11, count(paths, "2000A/2000B/2300/2400/LX"))
+		})
+	}
+
+	for _, providers := range [][]string{
+		{"NM1*82*1"},                     // a provider of the other payer has an identifier
+		{"NM1*DN*1", "REF*LU*LOCATION1"}, // not an identifier of a referring provider
+		{"NM1*77*2", "REF*1G*UPIN1"},     // not an identifier of a service facility
+		{"NM1*85*2", "REF*0B*LICENSE1"},  // not an identifier of a billing provider
+		{"NM1*85*2", "REF*G2*C1", "REF*LU*L1", "REF*G2*C2", "REF*LU*L2"},     // four identifiers
+		{"NM1*82*1", "REF*G2*COMMERCIAL1", "NM1*DN*1", "REF*G2*COMMERCIAL2"}, // the referring provider comes first
+		{"NM1*82*1", "REF*G2*COMMERCIAL1", "NM1*82*1", "REF*G2*COMMERCIAL2"}, // two rendering providers
+		{"NM1*71*1", "REF*G2*COMMERCIAL1"},                                   // an attending provider is institutional
+	} {
+		_, err := parse(build(t, claimWith(providers...)))
+		require.Error(t, err, providers)
+	}
+}
